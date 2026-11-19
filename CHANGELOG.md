@@ -85,4 +85,4 @@ First release.
 - a row written by a bulk factory is recorded with its whole key, up to 1,024 bytes, so
   `seeder:clean` finds it again; a longer key stops the run before the row is written
 - `phpstan/faker.stub` declares the methods Seeder adds to Faker, for PHPStan in an add-on whose
-  seeders call them
+  seeders call them, with a value type on every array so it adds no error at any level
