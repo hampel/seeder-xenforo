@@ -206,7 +206,7 @@ xf_hampel_seeder_record
   record_id     uint pk auto
   batch         varchar(50)
   entity        varchar(100)     short name: 'XF:Thread'
-  entity_id     varbinary(100)   primary key value; JSON for a composite key
+  entity_id     varbinary(1024)  primary key value; JSON for a composite key (100 until b12)
   factory       varchar(150)     the factory class that made it, if one did; nullable
   record_date   uint             the real time of recording, not the entity's moved clock
 ```

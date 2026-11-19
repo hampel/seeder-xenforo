@@ -1,5 +1,6 @@
 <?php namespace Hampel\Seeder\Entity;
 
+use Hampel\Seeder\Record\TableRecorder;
 use XF\Mvc\Entity\Entity;
 use XF\Mvc\Entity\Structure;
 
@@ -23,7 +24,7 @@ class Record extends Entity
 			'record_id' => ['type' => self::UINT, 'autoIncrement' => true, 'nullable' => true],
 			'batch' => ['type' => self::STR, 'maxLength' => 50, 'required' => true],
 			'entity' => ['type' => self::STR, 'maxLength' => 100, 'required' => true],
-			'entity_id' => ['type' => self::STR, 'maxLength' => 100, 'required' => true],
+			'entity_id' => ['type' => self::STR, 'maxLength' => TableRecorder::KEY_WIDTH, 'required' => true],
 			'factory' => ['type' => self::STR, 'maxLength' => 150, 'nullable' => true, 'default' => null],
 			'record_date' => ['type' => self::UINT, 'default' => \XF::$time],
 		];

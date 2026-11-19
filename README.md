@@ -1043,6 +1043,12 @@ yield the rows from `rows()`, each as the database stores it. For a table XenFor
 set `$entity` to the table's name and override `tableOf()` to say what its key is. It is the wrong tool for content: no
 entity is saved, so no counter, search index or other add-on's bookkeeping is updated.
 
+**A row's key is recorded whole, up to 1,024 bytes, or the row is not written** *(since
+1.0.0b12)*. A key of more than one column is recorded as JSON and a binary value as base64, so
+the limit falls below the column's own width. A chunk with a key too long to record stops the run
+before any of it is written. Up to 1.0.0b11 a key longer than 100 bytes was cut short, and
+`seeder:clean` left that row behind, reporting it as already gone.
+
 A key written `Relation.column` sets a column on a related entity, which is created if need be and
 saved with the main one.
 

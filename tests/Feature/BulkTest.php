@@ -3,6 +3,7 @@
 use Hampel\Seeder\Cli\Command\Run;
 use Hampel\Seeder\CollectingRecorder;
 use Hampel\Seeder\Context;
+use Hampel\Seeder\Recorder;
 use Hampel\Seeder\Factory\SessionActivityFactory;
 use Hampel\Seeder\Factory\UserFactory;
 use Hampel\Seeder\Record\Cleaner;
@@ -11,7 +12,9 @@ use Hampel\Seeder\Record\TableRecorder;
 use Hampel\Seeder\Timeline;
 use Hampel\Testing\Concerns\UsesDatabaseTransactions;
 use Symfony\Component\Console\Tester\CommandTester;
+use Tests\Fixtures\LongKeyFactory;
 use Tests\TestCase;
+use XF\Mvc\Entity\Entity;
 use XF\Util\Ip;
 
 /**
@@ -63,7 +66,7 @@ class BulkTest extends TestCase
 			$encoded = EntityKey::encode($key);
 
 			$this->assertSame(1, preg_match('//u', $encoded), 'what is stored must be text');
-			$this->assertLessThanOrEqual(100, strlen($encoded), 'and must fit the column');
+			$this->assertLessThanOrEqual(TableRecorder::KEY_WIDTH, strlen($encoded), 'and must fit the column');
 			$this->assertSame(count($key) === 1 ? reset($key) : $key, EntityKey::decode($encoded));
 		}
 
@@ -202,6 +205,84 @@ class BulkTest extends TestCase
 		$this->assertSame(2, $result['removed']['XF:User']);
 		$this->assertSame($before, $this->rows());
 		$this->assertDatabaseCount('xf_hampel_seeder_record', 0, ['batch' => 'test-online-clean']);
+	}
+
+	/**
+	 * Reported on 1.0.0b11: keys were cut to 100 bytes as they were recorded, so the clean missed
+	 * the row and counted it as already gone, and keys sharing their first 100 bytes collided on the
+	 * record table's unique key and were never recorded at all.
+	 */
+	public function test_a_long_key_is_recorded_whole_and_cleaned_even_where_keys_share_a_long_start()
+	{
+		$this->recordInto('test-long-keys');
+		$db = $this->app()->db();
+		$start = str_repeat('a', 104);
+		LongKeyFactory::$emails = [$start . '1@example.com', $start . '2@example.com', $start . '3@example.com'];
+		$this->assertGreaterThan(100, strlen(LongKeyFactory::$emails[0]));
+
+		$this->assertSame(3, LongKeyFactory::new()->create());
+		$this->assertDatabaseCount('xf_hampel_seeder_record', 3, ['batch' => 'test-long-keys']);
+		$this->assertSame(LongKeyFactory::$emails, $db->fetchAllColumn(
+			'SELECT entity_id FROM xf_hampel_seeder_record WHERE batch = ? ORDER BY entity_id', 'test-long-keys'
+		));
+
+		$result = (new Cleaner())->clean('test-long-keys');
+
+		$this->assertSame([], $result['failed']);
+		$this->assertSame(3, $result['removed']['XF:BanEmail']);
+		$this->assertSame(0, $result['missing']['XF:BanEmail'] ?? 0);
+		$this->assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM xf_ban_email WHERE banned_email LIKE ?', $start . '%'));
+	}
+
+	public function test_a_key_too_long_to_record_is_refused_and_nothing_of_its_chunk_is_recorded()
+	{
+		$recorder = new TableRecorder('test-too-long');
+
+		try
+		{
+			$recorder->recordRows('Vendor:Thing', [['id' => 'fits'], ['id' => str_repeat('x', TableRecorder::KEY_WIDTH + 1)]]);
+			$this->fail('a key longer than the column was recorded');
+		}
+		catch (\LengthException $e)
+		{
+			$this->assertStringContainsString('Vendor:Thing', $e->getMessage());
+		}
+
+		$recorder->recordRows('Vendor:Thing', [['id' => str_repeat('x', TableRecorder::KEY_WIDTH)]]);
+
+		$this->assertDatabaseCount('xf_hampel_seeder_record', 1, ['batch' => 'test-too-long']);
+	}
+
+	/**
+	 * A row is recorded before it is written, so a recorder that refuses a key leaves no row the
+	 * clean could not find.
+	 */
+	public function test_a_bulk_row_whose_key_is_refused_is_not_written()
+	{
+		$refusing = new class implements Recorder
+		{
+			public function record(Entity $entity, ?string $factory = null): void
+			{
+			}
+
+			public function recordRows(string $entity, array $keys, ?string $factory = null): void
+			{
+				throw new \LengthException('refused');
+			}
+		};
+		Context::use(new Context(Context::faker('en_US', 1), $refusing, Timeline::span('90d'), 'password'));
+		LongKeyFactory::$emails = ['refused-' . bin2hex(random_bytes(4)) . '@example.com'];
+
+		try
+		{
+			LongKeyFactory::new()->create();
+			$this->fail('the refusal did not stop the write');
+		}
+		catch (\LengthException $e)
+		{
+		}
+
+		$this->assertDatabaseCount('xf_ban_email', 0, ['banned_email' => LongKeyFactory::$emails[0]]);
 	}
 
 	/**

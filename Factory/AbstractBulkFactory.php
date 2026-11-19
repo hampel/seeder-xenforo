@@ -151,9 +151,10 @@ abstract class AbstractBulkFactory
 			return 0;
 		}
 
+		// recorded before written, so a key the recorder refuses leaves no row the clean cannot find
 		self::assertWritable($table, array_keys(reset($byKey)[1]));
-		$db->insertBulk($table, array_column($byKey, 1), false, false, 'IGNORE');
 		$this->context()->recorder->recordRows($this->entity, array_column($byKey, 0), static::class);
+		$db->insertBulk($table, array_column($byKey, 1), false, false, 'IGNORE');
 
 		return count($byKey);
 	}
