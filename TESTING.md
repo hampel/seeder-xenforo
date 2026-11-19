@@ -500,7 +500,7 @@ asserts that creating a member leaves the table as it was.
   development off, switch seeding on, and run in order: `seeder:validate`, `seeder:run`, an
   uninstall (refused), `seeder:clean`, an uninstall (succeeds, and the record table is gone). Run
   `seeder:validate` once before installing Media Gallery and Resource Manager and once after, so
-  both a forum without them and one with them are covered. Last run on 2026-11-19 from the 1.0.0b12
+  both a forum without them and one with them are covered. Last run on 2026-11-19 from the 1.0.0b13
   zip, against XenForo, Media Gallery and Resource Manager 2.3.13 on PHP 8.3 and 2.3.0 on PHP 8.1:
   the round trip; `User` and `ModeratorLog` with what 1.0.0b4 added; `Thread` and `Default` with
   `permission_groups`, giving as many permission combinations as groups and one group to each forum;
@@ -516,7 +516,8 @@ asserts that creating a member leaves the table as it was.
   registrations' members held or rejected and the hard-bounced members bouncing; `withTwoStep()`
   and `withPasskey()` on one member in either order, one set of backup codes each; a bulk factory
   from another add-on writing three keys of 118 bytes that share their first 104, each recorded
-  whole and cleaned; and `Thread`
+  whole and cleaned; the installed `phpstan/faker.stub` at PHPStan level 8, adding no error and
+  typing the methods that return arrays; and `Thread`
   given a category as its forum, refused with no member made - no row, mail, alert or server error
   left, and the record table gone at the uninstall. Both
   runs had both add-ons installed throughout; a forum without them was last covered on 2026-10-12
@@ -525,7 +526,7 @@ asserts that creating a member leaves the table as it was.
   seed a batch, then upgrade to the new zip by path. Check the output says `Importing add-on data`
   and not `All data imported`, that the batch is still listed, that no file is on disk that the
   new zip does not hold, and that the uninstall is still refused. Last run on 2026-11-19 to
-  1.0.0b12: from the published 1.0.0b11 on XenForo 2.3.13 with PHP 8.3, and from the published
+  1.0.0b13: from the published 1.0.0b11 on XenForo 2.3.13 with PHP 8.3, and from the published
   1.0.0b10 on 2.3.0 Patch 2 with PHP 8.1. The record column went from 100 bytes to 1,024 at the
   upgrade and a fresh install has 1,024; the stub arrived. On both earlier versions the same three
   long keys were recorded as one cut to 100 bytes, and cleaning that batch after the upgrade left
