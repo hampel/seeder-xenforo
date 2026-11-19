@@ -3,8 +3,8 @@
 // For PHPStan in an add-on whose seeders call the methods Seeder adds to Faker. A stub's
 // docblock replaces the class's own, so this carries Faker's methods as well as Seeder's, each
 // array given its value type: PHPStan reports a bare one in a stub from level 6, and no ignore
-// silences it. tests/Unit/PhpStanStubTest.php fails when either changes. Name it in stubFiles beside
-// Faker's Generator.php in scanFiles: the README says how.
+// silences it. tests/Unit/PhpStanStubTest.php fails when either changes. Name it in stubFiles
+// beside Faker's Generator.php in scanFiles: the README says how.
 
 namespace Faker;
 
