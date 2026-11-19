@@ -1039,8 +1039,10 @@ The paths are from the add-on's own directory to Seeder's beside it, and **a sca
 not there stops the analysis**, so this works only where Seeder is installed beside the add-on; an
 ignore for each error works anywhere. `scanFiles` makes Faker's own methods resolve. The methods
 above are added at run time, so PHPStan reports each call to one as `method.notFound`, at every
-level, until the stub declares them *(since 1.0.0b12)*. It carries Faker's own declarations as well,
-since a stub replaces a class's list of methods rather than adding to it; name both files.
+level, until the stub declares them *(since 1.0.0b13)*. It carries Faker's own declarations as well,
+since a stub replaces a class's list of methods rather than adding to it; name both files. Every
+array in it has a value type, because PHPStan reports a bare one in a stub from level 6 and no
+ignore silences an error there; 1.0.0b12's stub had nineteen.
 
 **Writing rows in bulk.** For a table whose rows stand alone, extend `AbstractBulkFactory` and
 yield the rows from `rows()`, each as the database stores it. For a table XenForo gives no entity,

@@ -6,7 +6,8 @@ use Tests\TestCase;
 /**
  * phpstan/faker.stub lets another add-on's analysis see the methods Seeder adds to Faker. A stub's
  * docblock replaces the class's own rather than adding to it, so the stub carries Faker's
- * @method lines as well as Seeder's, and has to be kept level with both.
+ * @method lines as well as Seeder's, and has to be kept level with both. Its arrays carry value types
+ * that Faker's and the provider's do not, so both sides are compared with every array type put back to array.
  */
 class PhpStanStubTest extends TestCase
 {
@@ -18,7 +19,7 @@ class PhpStanStubTest extends TestCase
 		preg_match_all('/^ \* (@method .+)$/m', $generator, $faker);
 
 		$this->assertGreaterThan(100, count($faker[1]), 'Faker\'s own list was read');
-		$this->assertSame([], array_values(array_diff($faker[1], $this->stubLines())),
+		$this->assertSame([], array_values(array_diff(array_map([self::class, 'untyped'], $faker[1]), array_map([self::class, 'untyped'], $this->stubLines()))),
 			'regenerate phpstan/faker.stub: Faker has changed');
 	}
 
@@ -34,8 +35,28 @@ class PhpStanStubTest extends TestCase
 		}
 
 		$this->assertNotEmpty($expected);
-		$this->assertSame([], array_values(array_diff($expected, $this->stubLines())),
+		$this->assertSame([], array_values(array_diff(array_map([self::class, 'untyped'], $expected), array_map([self::class, 'untyped'], $this->stubLines()))),
 			'add the provider\'s new or changed methods to phpstan/faker.stub');
+	}
+
+	public function test_every_array_in_the_stub_has_a_value_type()
+	{
+		// PHPStan reports a bare array in a stub from level 6 as missingType.iterableValue, and a
+		// consumer cannot ignore an error in a stub file
+		preg_match_all('/^ \* (@(?:method|property) .+)$/m', (string) file_get_contents(self::STUB), $lines);
+		$bare = preg_grep('/(?<![$\w])array(?![<\w])/', $lines[1]);
+
+		$this->assertGreaterThan(100, count($lines[1]));
+		$this->assertSame([], array_values($bare), 'give each array in phpstan/faker.stub a value type');
+	}
+
+	/**
+	 * The line as Faker or the provider declares it: list<string>, array<string, string> and
+	 * string[] all back to array.
+	 */
+	private static function untyped(string $line): string
+	{
+		return (string) preg_replace(['/\b(?:list|array)<[^>]*>/', '/\b\w+\[\]/'], 'array', $line);
 	}
 
 	private static function line(\ReflectionMethod $method): string
