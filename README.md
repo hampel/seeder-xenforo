@@ -1031,12 +1031,16 @@ it. Name the file instead, which an exclusion does not reach:
 parameters:
     scanFiles:
         - ../Seeder/vendor/fakerphp/faker/src/Faker/Generator.php
+    stubFiles:
+        - ../Seeder/phpstan/faker.stub
 ```
 
-The path is from the add-on's own directory to Seeder's beside it, and **a scanned file that is not
-there stops the analysis**, so this works only where Seeder is installed beside the add-on; an
-ignore for the one error works anywhere. Faker's own methods then resolve; the ones above come
-back as `mixed`.
+The paths are from the add-on's own directory to Seeder's beside it, and **a scanned file that is
+not there stops the analysis**, so this works only where Seeder is installed beside the add-on; an
+ignore for each error works anywhere. `scanFiles` makes Faker's own methods resolve. The methods
+above are added at run time, so PHPStan reports each call to one as `method.notFound`, at every
+level, until the stub declares them *(since 1.0.0b12)*. It carries Faker's own declarations as well,
+since a stub replaces a class's list of methods rather than adding to it; name both files.
 
 **Writing rows in bulk.** For a table whose rows stand alone, extend `AbstractBulkFactory` and
 yield the rows from `rows()`, each as the database stores it. For a table XenForo gives no entity,
