@@ -362,7 +362,8 @@ exactly what was written and reports rows XenForo already pruned; keys longer th
 share their first 104 are each recorded whole and cleaned; a key past the column's width is refused
 with nothing of its chunk recorded, and a bulk row whose key is refused is not written.
 `phpstan/faker.stub` declares every `@method` Faker's `Generator` does and every public method of
-the forum provider, with its signature, and gives every array in it a value type.
+the forum provider, with its signature, and gives every array in it a value type; `words()`,
+`sentences()` and `paragraphs()` return a string when `$asText` is `true` and a list otherwise.
 
 For the error log: no entry is dated inside the quiet period, whatever the span or the date asked
 for, and the period can be lengthened but not shortened; each origin has the request state and

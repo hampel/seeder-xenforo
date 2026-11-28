@@ -52,6 +52,20 @@ class PhpStanStubTest extends TestCase
 		$this->assertSame([], array_values($bare), 'give each array in phpstan/faker.stub a value type');
 	}
 
+	public function test_a_method_asked_for_text_returns_a_string()
+	{
+		// words(2, true) is a string, and typed as a union it cannot be passed where one is expected
+		$stub = (string) file_get_contents(self::STUB);
+		$pattern = '/^ \* @method (.+) (\w+)\([^)]*\$asText = false\)$/m';
+		preg_match_all($pattern, $stub, $lines, PREG_SET_ORDER);
+
+		$this->assertCount(3, $lines, 'words(), sentences() and paragraphs()');
+		foreach ($lines AS [, $type, $method])
+		{
+			$this->assertSame('($asText is true ? string : list<string>)', $type, $method . '()');
+		}
+	}
+
 	/**
 	 * @param string[] $declared
 	 * @param string[] $stub
@@ -67,11 +81,13 @@ class PhpStanStubTest extends TestCase
 	}
 
 	/**
-	 * The line as Faker or the provider declares it: list<string>, array<string, string> and
-	 * string[] all back to array.
+	 * The line as Faker or the provider declares it: a conditional return back to the union of
+	 * its branches, and list<string>, array<string, string> and string[] all back to array.
 	 */
 	private static function untyped(string $line): string
 	{
+		$line = (string) preg_replace('/\(\$\w+ is \w+ \? ([^:]+) : ([^)]+)\)/', '$2|$1', $line);
+
 		return (string) preg_replace(['/\b(?:list|array)<[^>]*>/', '/\b\w+\[\]/'], 'array', $line);
 	}
 

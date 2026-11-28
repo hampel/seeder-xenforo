@@ -1042,7 +1042,9 @@ above are added at run time, so PHPStan reports each call to one as `method.notF
 level, until the stub declares them *(since 1.0.0b13)*. It carries Faker's own declarations as well,
 since a stub replaces a class's list of methods rather than adding to it; name both files. Every
 array in it has a value type, because PHPStan reports a bare one in a stub from level 6 and no
-ignore silences an error there; 1.0.0b12's stub had nineteen.
+ignore silences an error there; 1.0.0b12's stub had nineteen. `words()`, `sentences()` and
+`paragraphs()` return a string when `$asText` is `true` and a list otherwise, and the stub says so
+*(since 1.0.0b14)*: before that each call was typed as either, and needed a guard to be used.
 
 **Writing rows in bulk.** For a table whose rows stand alone, extend `AbstractBulkFactory` and
 yield the rows from `rows()`, each as the database stores it. For a table XenForo gives no entity,

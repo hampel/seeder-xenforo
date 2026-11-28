@@ -3,8 +3,9 @@
 // For PHPStan in an add-on whose seeders call the methods Seeder adds to Faker. A stub's
 // docblock replaces the class's own, so this carries Faker's methods as well as Seeder's, each
 // array given its value type: PHPStan reports a bare one in a stub from level 6, and no ignore
-// silences it. tests/Unit/PhpStanStubTest.php fails when either changes. Name it in stubFiles
-// beside Faker's Generator.php in scanFiles: the README says how.
+// silences it. A method whose $asText decides between a list and a string says so, so a call
+// asking for text is typed string. tests/Unit/PhpStanStubTest.php fails when either changes.
+// Name it in stubFiles beside Faker's Generator.php in scanFiles: the README says how.
 
 namespace Faker;
 
@@ -357,25 +358,25 @@ namespace Faker;
  *
  * @method string word()
  *
- * @property list<string>|string $words
+ * @property list<string> $words
  *
- * @method list<string>|string words($nb = 3, $asText = false)
+ * @method ($asText is true ? string : list<string>) words($nb = 3, $asText = false)
  *
  * @property string $sentence
  *
  * @method string sentence($nbWords = 6, $variableNbWords = true)
  *
- * @property list<string>|string $sentences
+ * @property list<string> $sentences
  *
- * @method list<string>|string sentences($nb = 3, $asText = false)
+ * @method ($asText is true ? string : list<string>) sentences($nb = 3, $asText = false)
  *
  * @property string $paragraph
  *
  * @method string paragraph($nbSentences = 3, $variableNbSentences = true)
  *
- * @property list<string>|string $paragraphs
+ * @property list<string> $paragraphs
  *
- * @method list<string>|string paragraphs($nb = 3, $asText = false)
+ * @method ($asText is true ? string : list<string>) paragraphs($nb = 3, $asText = false)
  *
  * @property string $text
  *
