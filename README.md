@@ -1045,6 +1045,11 @@ array in it has a value type, because PHPStan reports a bare one in a stub from 
 ignore silences an error there; 1.0.0b12's stub had nineteen. `words()`, `sentences()` and
 `paragraphs()` return a string when `$asText` is `true` and a list otherwise, and the stub says so
 *(since 1.0.0b14)*: before that each call was typed as either, and needed a guard to be used.
+It also declares `catchPhrase()` and `bs()` *(since 1.0.0b15)*, which only Faker's `en_US`
+company provider has. They work under the default `en_AU`, which has no company provider and
+falls back to `en_US`'s, but a locale with its own - `en_GB` and `de_DE` among them - lacks them,
+and a call then throws however the stub types it. A seeder meant to run under any locale should
+use `company()`, `sentence()` and the like instead.
 
 **Writing rows in bulk.** For a table whose rows stand alone, extend `AbstractBulkFactory` and
 yield the rows from `rows()`, each as the database stores it. For a table XenForo gives no entity,

@@ -1,5 +1,6 @@
 <?php namespace Tests\Unit;
 
+use Hampel\Seeder\Config;
 use Hampel\Seeder\Faker\XenForoProvider;
 use Tests\TestCase;
 
@@ -63,6 +64,24 @@ class PhpStanStubTest extends TestCase
 		foreach ($lines AS [, $type, $method])
 		{
 			$this->assertSame('($asText is true ? string : list<string>)', $type, $method . '()');
+		}
+	}
+
+	public function test_the_fallback_methods_it_declares_resolve_under_the_default_locale()
+	{
+		// catchPhrase() and bs() are in neither list above: only en_US's company provider has
+		// them, and en_AU, which has none, falls back to it
+		$stub = $this->stubLines();
+		$faker = \Faker\Factory::create(Config::DEFAULT_LOCALE);
+
+		$this->assertFalse(class_exists('Faker\\Provider\\' . Config::DEFAULT_LOCALE . '\\Company'),
+			'the default locale now has a company provider of its own');
+		foreach (['catchPhrase', 'bs'] AS $method)
+		{
+			$this->assertContains('@method string ' . $method . '()', $stub);
+			$this->assertTrue(method_exists('Faker\\Provider\\en_US\\Company', $method), $method . '()');
+			$this->assertIsString($faker->{$method}(), $method . '()');
+			$this->assertNotSame('', $faker->{$method}(), $method . '()');
 		}
 	}
 

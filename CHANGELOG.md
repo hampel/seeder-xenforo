@@ -86,4 +86,5 @@ First release.
   `seeder:clean` finds it again; a longer key stops the run before the row is written
 - `phpstan/faker.stub` declares the methods Seeder adds to Faker, for PHPStan in an add-on whose
   seeders call them, with a value type on every array so it adds no error at any level, and
-  `words()`, `sentences()` and `paragraphs()` typed as a string when asked for text
+  `words()`, `sentences()` and `paragraphs()` typed as a string when asked for text, and
+  `catchPhrase()` and `bs()`, which work under the default locale

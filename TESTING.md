@@ -363,7 +363,9 @@ share their first 104 are each recorded whole and cleaned; a key past the column
 with nothing of its chunk recorded, and a bulk row whose key is refused is not written.
 `phpstan/faker.stub` declares every `@method` Faker's `Generator` does and every public method of
 the forum provider, with its signature, and gives every array in it a value type; `words()`,
-`sentences()` and `paragraphs()` return a string when `$asText` is `true` and a list otherwise.
+`sentences()` and `paragraphs()` return a string when `$asText` is `true` and a list otherwise;
+`catchPhrase()` and `bs()` are declared and return a string under the default locale, which has
+no company provider of its own.
 
 For the error log: no entry is dated inside the quiet period, whatever the span or the date asked
 for, and the period can be lengthened but not shortened; each origin has the request state and

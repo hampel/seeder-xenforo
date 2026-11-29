@@ -4,7 +4,9 @@
 // docblock replaces the class's own, so this carries Faker's methods as well as Seeder's, each
 // array given its value type: PHPStan reports a bare one in a stub from level 6, and no ignore
 // silences it. A method whose $asText decides between a list and a string says so, so a call
-// asking for text is typed string. tests/Unit/PhpStanStubTest.php fails when either changes.
+// asking for text is typed string. Two methods only the en_US company provider has are declared
+// too, since the default locale falls back to it. tests/Unit/PhpStanStubTest.php fails when
+// either changes.
 // Name it in stubFiles beside Faker's Generator.php in scanFiles: the README says how.
 
 namespace Faker;
@@ -557,6 +559,17 @@ namespace Faker;
  * @property string $uuid
  *
  * @method string uuid()
+ *
+ * From Faker's en_US company provider, which Seeder's default locale, en_AU, falls back to for
+ * want of its own. A locale with its own company provider may lack them, and the call then throws:
+ *
+ * @property string $catchPhrase
+ *
+ * @method string catchPhrase()
+ *
+ * @property string $bs
+ *
+ * @method string bs()
  *
  * Added by Hampel/Seeder's forum provider:
  *
