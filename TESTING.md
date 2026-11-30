@@ -525,16 +525,22 @@ asserts that creating a member leaves the table as it was.
   given a category as its forum, refused with no member made - no row, mail, alert or server error
   left, and the record table gone at the uninstall. Both
   runs had both add-ons installed throughout; a forum without them was last covered on 2026-10-12
-  from the 1.0.0b1 zip. Every seeder was last run there on 2026-10-11.
+  from the 1.0.0b1 zip. Every seeder was last run there on 2026-10-11. Repeated in part on
+  2026-11-30 from the 1.0.0b15 zip, on the same two forums: the round trip, before and after a
+  fresh install; `User` with `moderators`; `SpamTrigger` and `EmailBounce`; `registered()`,
+  `valid()`, `moderator($forum)`, `withTwoStep()` and `withPasskey()` from another add-on's
+  seeder; the long keys; the stub, now also typing `catchPhrase()` and `bs()` as a string; four
+  guest pages; the refused uninstall, the clean and the uninstall.
 - **The upgrade, before a release.** On the same kind of forum, install the previous build's zip,
   seed a batch, then upgrade to the new zip by path. Check the output says `Importing add-on data`
   and not `All data imported`, that the batch is still listed, that no file is on disk that the
-  new zip does not hold, and that the uninstall is still refused. Last run on 2026-11-29 to
-  1.0.0b14: from the published 1.0.0b13 on XenForo 2.3.13 with PHP 8.3, and from the published
-  1.0.0b11 on 2.3.0 Patch 2 with PHP 8.1. From 1.0.0b11 the record column went from 100 bytes to
-  1,024 at the upgrade and the stub arrived; three long keys it had recorded as one cut to 100
-  bytes were left by cleaning that batch after the upgrade, reported as already gone. From
-  1.0.0b13 the same keys were recorded whole and cleaned. A fresh install has 1,024.
+  new zip does not hold, and that the uninstall is still refused. Last run on 2026-11-30 to
+  1.0.0b15: from the published 1.0.0b14 on XenForo 2.3.13 with PHP 8.3, and from the published
+  1.0.0b13 on 2.3.0 Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were
+  cleaned after it. On 2026-11-29, from 1.0.0b11 to 1.0.0b14, the record column went from 100
+  bytes to 1,024 at the upgrade and the stub arrived; three long keys it had recorded as one cut to
+  100 bytes were left by cleaning that batch after the upgrade, reported as already gone. A fresh
+  install has 1,024.
 - **A factory called from a script.** The suite injects the stream and fakes the error log, so
   only a real script shows the warning reaching both. Run a PHP file that starts XenForo and
   creates two payment profiles through `PaymentProfileFactory`: standard error should name the
