@@ -524,8 +524,11 @@ asserts that creating a member leaves the table as it was.
   `Thread`
   given a category as its forum, refused with no member made - no row, mail, alert or server error
   left, and the record table gone at the uninstall. Both
-  runs had both add-ons installed throughout; a forum without them was last covered on 2026-10-12
-  from the 1.0.0b1 zip. Every seeder was last run there on 2026-10-11. Repeated in part on
+  runs had both add-ons installed throughout. A forum without them, their files never unzipped,
+  was last covered on 2026-12-01 from the 1.0.0b15 zip, on 2.3.13 with PHP 8.3 and 2.3.0 Patch 2
+  with PHP 8.1: `seeder:validate` clean bar the mail warning, 225 tables; `Resource` and `Media`
+  refused, naming the add-on, with nothing created; `Default` run and cleaned; no server error,
+  mail or alert. Every seeder was last run there on 2026-10-11. Repeated in part on
   2026-11-30 from the 1.0.0b15 zip, on the same two forums: the round trip, before and after a
   fresh install; `User` with `moderators`; `SpamTrigger` and `EmailBounce`; `registered()`,
   `valid()`, `moderator($forum)`, `withTwoStep()` and `withPasskey()` from another add-on's
@@ -569,8 +572,13 @@ asserts that creating a member leaves the table as it was.
 - **`seeder:validate` on a forum with Resource Manager and Media Gallery installed** is the only
   check of resources and media. Besides its table counts, count the files under `data/xfmg`,
   `data/attachments` and `internal_data/attachments` before and after, and check no server error
-  was logged: validate compares tables, not files. Last done on 2026-10-12 with both at 2.3.5,
-  when ratings and a featured resource joined the sample. For ratings, also read back each
+  was logged: validate compares tables, not files. Count with `! -name index.html`: XenForo
+  writes a 1-byte `index.html` into each directory under `data/` the first time it makes one, so
+  the first validate on a new forum leaves six under `data/xfmg` that are XenForo's, not seeded
+  content. Last done on 2026-12-01 from the 1.0.0b15 zip, with both added to the forums above
+  (2.3.13; Media Gallery 2.3.0 Patch 2 and Resource Manager 2.3.0 on the older forum): clean bar
+  the mail warning, 266 tables, no seeded file
+  left, no server error, mail, alert or moderator log entry. For ratings, also read back each
   resource's rating count, sum and review count against its ratings, and check no alert was
   written. Stars on the rendered pages can only be seen on a forum without an add-on that
   hides them.
@@ -579,9 +587,13 @@ asserts that creating a member leaves the table as it was.
   each resource's `discussion_thread_id`, that thread's type (`resource`) and that its dates are
   the resource's; no row in `xf_thread_watch` for it; each item's comment count, last comment
   date and its category's count; and the news feed row of each comment dated as the comment is.
-  Fetch a discussion thread, its resource and a media item as a guest. Last done on 2026-10-13
-  with both add-ons at 2.3.5: three resources, six comments, every page 200 on its own template,
-  no alert, moderator log or server error, cleaned with no row left.
+  Fetch a discussion thread, its resource and a media item as a guest. Last done on 2026-12-01
+  from the 1.0.0b15 zip on the same two forums, with ratings and reviews: three resources, each
+  thread of type `resource` dated as its resource and unwatched, rating count, sum and review
+  count matching the rows; six comments on two items, counts, last dates and the category's count
+  matching, every feed row dated as its comment; every resource, thread and media page 200 on its
+  own template, bar the item in the private album, refused to a guest as it should be; no alert,
+  moderator log or server error; cleaned with no row or file left.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed
