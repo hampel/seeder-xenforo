@@ -547,9 +547,10 @@ asserts that creating a member leaves the table as it was.
 - **A factory called from a script.** The suite injects the stream and fakes the error log, so
   only a real script shows the warning reaching both. Run a PHP file that starts XenForo and
   creates two payment profiles through `PaymentProfileFactory`: standard error should name the
-  first, once, and the error log should hold one `Seeder: ` row. Last run on 2026-10-24, from the
-  1.0.0b10 zip, on disposable forums: on 2.3.13 both; on 2.3.0 Patch 2 standard error only, because
-  XenForo's own logger there throws on a script's empty request address and writes nothing.
+  first, once, and the error log should hold one `Seeder: ` row. Last run on 2026-12-01, from the
+  1.0.0b15 zip, on disposable forums: on 2.3.13 both; on 2.3.0 Patch 2 standard error only, because
+  XenForo's own logger there throws on a script's empty request address and writes nothing. The
+  same as on 2026-10-24 from the 1.0.0b10 zip.
 - **Registration through the service, with a real extension of it.** On the same kind of forum,
   install an add-on that extends `User\RegistrationService::_save()` and writes a row from the
   request - Approval Queue Plus records the user agent and the Cloudflare country - then run
@@ -600,13 +601,20 @@ asserts that creating a member leaves the table as it was.
   with them. Count alerts before the queue runs, or leave out the `trophy` content type.
 - **`seeder:validate` on a real forum, with the queue live**, after any change to a factory or to
   cleaning. It is the only check that runs with every add-on loaded and jobs really running, and
-  it is what found the permission-cache leak.
+  it is what found the permission-cache leak. Last run on 2026-12-01 with 1.0.0b15, every add-on
+  of the development forum loaded: clean, 296 tables, no server error, mail, alert, moderator log
+  entry or job left. Of its warnings about other add-ons' tables, one is a row that stays:
+  `Hampel/UserAudit` copies each login saved to XenForo's IP log into a table of its own, and
+  keeps a member's copies when the member is deleted, so cleaning left 205 rows belonging to no
+  member.
 - **That a seeded error log really does stay out of a chat channel.** Only the dates were checked,
   against the rule the poller on the development forum uses; the poller itself was not run.
 - **`AlbumFactory::in()`**, which no seeder uses. Run by hand on 2026-10-12 with Media Gallery
   2.3.5: an album in a new album category and one in a given category, a media item in the
   second, each page 200 to a guest once the run's jobs had drained, cleaned with no row or file
-  left.
+  left. Repeated on 2026-12-01 from the 1.0.0b15 zip, from a seeder in another add-on's
+  namespace, on 2.3.13 and on 2.3.0 Patch 2, with the same result: both albums inheriting their
+  category's privacy, the counts on both categories right, no server error, mail or alert.
 - **A seeded administrator in the admin control panel.** The record, the flag and the permission
   entries were read back; nobody has signed in as one, or looked at a seeded log on XenForo's
   admin log page.
@@ -633,8 +641,13 @@ asserts that creating a member leaves the table as it was.
   list for an address two members share were fetched over HTTP: 200, rows present, no error. An
   add-on that reads the IP log showed every seeded row. Nobody has looked at those pages in a
   browser, or at a post's IP.
-- **`crawlerUserAgent()` with an add-on that extends the robot list.** Its agents were checked
-  against XenForo's own list only; which robot each is on a forum with a longer list was not.
+- **`crawlerUserAgent()` with an add-on that extends the robot list.** Checked on 2026-12-01 on
+  the development forum with `Hampel/KnownBots` 6.3.3, whose list has 1,669 entries and which also
+  matches by pattern, through its own check with storing off. Of Seeder's 20 crawlers it took 19
+  for the robot `robotFor()` named, and the twentieth for none, as `robotFor()` did; 500 of each
+  of `crawlerUserAgent()` and `browserUserAgent()` were all taken and none taken respectively.
+  Robot keys are the list's: there `crawlerUserAgent('google')` is refused, the key being
+  `googlebot`, and `bing` is still `bing`.
 - **A purchasable upgrade on the account upgrades page, in a browser.** Seed `UserUpgrade` with
   `purchasable=1`, sign in as one of its members, and open the account upgrades page: the upgrade
   should be in the list to buy, with its button, and choosing it should stop at the payment
