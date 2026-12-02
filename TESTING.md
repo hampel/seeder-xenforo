@@ -536,13 +536,19 @@ asserts that creating a member leaves the table as it was.
   fresh install; `User` with `moderators`; `SpamTrigger` and `EmailBounce`; `registered()`,
   `valid()`, `moderator($forum)`, `withTwoStep()` and `withPasskey()` from another add-on's
   seeder; the long keys; the stub, now also typing `catchPhrase()` and `bs()` as a string; four
-  guest pages; the refused uninstall, the clean and the uninstall.
+  guest pages; the refused uninstall, the clean and the uninstall. Repeated as on 2026-11-30 on
+  2026-12-03 from the 1.0.0b16 zip, with `guests`, `album_comments`, `solved`, `votes` and
+  `silent` added. **The guest pages of the 2026-11-30 run were not proved**: its script asked for
+  `index.php?/forums/`, which XenForo answers with its invalid-route page, and counted that page
+  as rendered. The earlier runs' scripts are lost, so whether they did the same is not known. On
+  2026-12-03 the four pages and the three below were fetched by route, each 200 on its own
+  template.
 - **The upgrade, before a release.** On the same kind of forum, install the previous build's zip,
   seed a batch, then upgrade to the new zip by path. Check the output says `Importing add-on data`
   and not `All data imported`, that the batch is still listed, that no file is on disk that the
-  new zip does not hold, and that the uninstall is still refused. Last run on 2026-11-30 to
-  1.0.0b15: from the published 1.0.0b14 on XenForo 2.3.13 with PHP 8.3, and from the published
-  1.0.0b13 on 2.3.0 Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were
+  new zip does not hold, and that the uninstall is still refused. Last run on 2026-12-03 to
+  1.0.0b16: from the published 1.0.0b15 on XenForo 2.3.13 with PHP 8.3, and from the published
+  1.0.0b14 on 2.3.0 Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were
   cleaned after it. On 2026-11-29, from 1.0.0b11 to 1.0.0b14, the record column went from 100
   bytes to 1,024 at the upgrade and the stub arrived; three long keys it had recorded as one cut to
   100 bytes were left by cleaning that batch after the upgrade, reported as already gone. A fresh
@@ -608,8 +614,10 @@ asserts that creating a member leaves the table as it was.
   thread's score and count matching its rows, none by its author or before it; both pages 200 on
   `thread_view_type_question` and `thread_view_type_suggestion`, the first with the solution
   highlighted, the second with its score and vote buttons; no alert, moderator log or server error;
-  cleaned with every count back. Not yet done: a vote on an answer seen on a page, or any of it
-  from a zip.
+  cleaned with every count back. On 2026-12-03 from the 1.0.0b16 zip on both disposable forums:
+  two solved questions and every suggestion's votes adding up, none by its author; on 2.3.13 the
+  question page 200 on `thread_view_type_question` with its solution, and the suggestion page with
+  its score of 1 matching the thread's. Not yet done: a vote on an answer seen on a page.
 - **Comments on an album**, which the suite cannot reach either. Seed `Media` with
   `album_comments=3` as a named batch and read back the album's comment count, last comment date,
   id and name, each comment dated after the album and in order, and a news feed row dated as each
@@ -619,7 +627,9 @@ asserts that creating a member leaves the table as it was.
   comments on a public album, every value above matching, the album page 200 on `xfmg_album_view`
   with all three shown; in a script rolled back after, two comments on an album in a category
   counted on both, and a moderated one on a new public album queued; no alert, mail or server
-  error from it; cleaned with every count back and no file left. Not yet done: from a zip.
+  error from it; cleaned with every count back and no file left. On 2026-12-03 from the 1.0.0b16
+  zip on both disposable forums: two comments on each of two albums, counted on each; on 2.3.13
+  the album page 200 on `xfmg_album_view` with both comments shown.
 - **A rating made before registering, in the approval queue**, which the suite cannot reach
   either. Seed `Resource` with `guests=2` as a named batch and read back each `xf_pre_reg_action`
   row: the Resource Manager's action class, the resource, a member awaiting approval with an
@@ -634,8 +644,9 @@ asserts that creating a member leaves the table as it was.
   before. The same day, in a script inside a transaction rolled back after: `guest()` with no
   member and a 16-character key, `for($member)` using that member and dated before they
   registered, `anonymous()` stored, a second action for the same member refused, six stars
-  refused. Not yet done: the stars on a forum without that add-on, the page in a browser,
-  approving the member, or any of it from a zip.
+  refused. On 2026-12-03 from the 1.0.0b16 zip on both disposable forums, neither with that
+  add-on: four actions for four members awaiting approval, each with an approval queue row;
+  cleaned to the counts. Not yet done: the stars on a page, approving the member.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed
