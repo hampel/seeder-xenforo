@@ -545,13 +545,14 @@ asserts that creating a member leaves the table as it was.
   `index.php?/forums/`, which XenForo answers with its invalid-route page, and counted that page
   as rendered. The earlier runs' scripts are lost, so whether they did the same is not known. On
   2026-12-03 the four pages and the three below were fetched by route, each 200 on its own
-  template.
+  template. Repeated the same day from the 1.0.0 zip on both forums, every page on its own
+  template, the question showing its solution and the album its comments.
 - **The upgrade, before a release.** On the same kind of forum, install the previous build's zip,
   seed a batch, then upgrade to the new zip by path. Check the output says `Importing add-on data`
   and not `All data imported`, that the batch is still listed, that no file is on disk that the
   new zip does not hold, and that the uninstall is still refused. Last run on 2026-12-03 to
-  1.0.0b16: from the published 1.0.0b15 on XenForo 2.3.13 with PHP 8.3, and from the published
-  1.0.0b14 on 2.3.0 Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were
+  1.0.0: from the published 1.0.0b16 on XenForo 2.3.13 with PHP 8.3, and from the published
+  1.0.0b15 on 2.3.0 Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were
   cleaned after it. On 2026-11-29, from 1.0.0b11 to 1.0.0b14, the record column went from 100
   bytes to 1,024 at the upgrade and the stub arrived; three long keys it had recorded as one cut to
   100 bytes were left by cleaning that batch after the upgrade, reported as already gone. A fresh
