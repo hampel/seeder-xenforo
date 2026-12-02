@@ -102,7 +102,7 @@ ignored and exits 1.
 | `UserField` | custom user fields of each kind, and members with values in them | `fields` (4; with 0 the forum's own are used), `members` (20), `filled` (80; the percentage of fields each member has a value in) |
 | `UserUpgrade` | user upgrades, members holding one, and upgrades that have run out | `upgrades` (2; with 0 the forum's own are used), `active` (5), `expired` (5), `members` (10), `hooks` (0; see *User upgrades*), `purchasable` *(since 1.0.0b7)* (0; how many of the upgrades made are offered for sale, though none can be bought) |
 | `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `guests` *(since 1.0.0b16)* (0; ratings made by a guest before registering, for each resource, each by a new member awaiting approval), `featured` (0; how many of the resources are featured), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
-| `Media` | Media Gallery items: in a category, in an album, and where a guest cannot view them | `media` (6; in categories), `categories` (1), `category` (an existing media category's id), `albums` (1; each with two or three items), `hidden` (1; items in a private album), `authors` (3), `comments` *(since 1.0.0b2)* (0; how many comments each item in a category gets) |
+| `Media` | Media Gallery items: in a category, in an album, and where a guest cannot view them | `media` (6; in categories), `categories` (1), `category` (an existing media category's id), `albums` (1; each with two or three items), `hidden` (1; items in a private album), `authors` (3), `comments` *(since 1.0.0b2)* (0; how many comments each item in a category gets), `album_comments` *(since 1.0.0b16)* (0; how many comments each album anyone may view gets) |
 | `Warning` | warning definitions, and warnings given to members | `warnings` (10), `definitions` (0 — how many to create; with 0 the forum's own are used), `members` (5) |
 | `ApiKey` | API keys of each kind, with a new member for each member key | `user_keys` (2), `guest_keys` (1), `super_keys` (0), `inactive` (1; one more member key, switched off and limited to two read scopes) |
 | `Widget` *(since 1.0.0b2)* | widgets with a title, in one widget position: forum statistics, members online and new posts by turns | `widgets` (3), `position` (`forum_list_sidebar`; the widget position they are shown in), `html` (0; how many more are HTML widgets with a sentence of text; see *Widgets*) |
@@ -557,7 +557,7 @@ MediaFactory::new()->hidden()->create();                        // a guest canno
 | `MediaCategoryFactory` | a gallery category that holds media items | `forAlbums()` |
 | `AlbumFactory` | a member's album that anyone may view | `private()`, `membersOnly()`, `in($category)` |
 | `MediaFactory` | a media item: a real PNG, with the thumbnail the gallery makes of it | `inAlbum($album)`, `hidden()` |
-| `MediaCommentFactory` *(since 1.0.0b2)* | a member's comment on a media item | `for($media)`, `moderated()` |
+| `MediaCommentFactory` *(since 1.0.0b2)* | a member's comment on a media item, or on an album | `for($media)`, `onAlbum($album)` *(since 1.0.0b16)*, `moderated()` |
 
 **A rating counts, and tells nobody.** It is of the resource's current version and by a member
 drawn from those given to `recycle()`, never the author and never the same member twice; if nobody
@@ -605,6 +605,8 @@ and queue a webhook. One difference follows: the resource's author does not watc
 **Comments, since 1.0.0b2.** `MediaCommentFactory::new()->for($media)->recycle($members)` makes
 a visible comment by one of those members. It counts towards the item's comments and its
 category's, is in the news feed, and an item's comments are dated in the order they were made.
+**Since 1.0.0b16, `onAlbum($album)` comments on an album instead**, counting towards the album's
+comments and its category's, if it has one; with no album given, one anyone may view is made.
 
 ### Warnings
 

@@ -19,6 +19,7 @@ use Hampel\Seeder\Factory\UserFactory;
  *     hidden       how many items in a private album, which a guest cannot view (1)
  *     authors      how many members to create as their authors (3)
  *     comments     how many comments each item in a category gets, from the authors (0)
+ *     album_comments  how many comments each album anyone may view gets, from the authors (0)
  *
  * Nobody is alerted or mailed.
  */
@@ -61,6 +62,7 @@ class MediaSeeder extends AbstractSeeder
 		{
 			$album = AlbumFactory::new()->recycle($authors)->create();
 			$media->inAlbum($album)->count([2, 3])->create(['user_id' => $album->user_id]);
+			MediaCommentFactory::new()->onAlbum($album)->recycle($authors)->count($this->count('album_comments', 0))->create();
 		}
 
 		$hidden = $this->count('hidden', 1);

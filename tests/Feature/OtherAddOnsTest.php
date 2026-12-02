@@ -68,6 +68,22 @@ class OtherAddOnsTest extends TestCase
 		];
 	}
 
+	public function test_a_comment_on_an_album_is_refused_anything_but_an_album()
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('onAlbum() takes an album, not XF:User');
+
+		\Hampel\Seeder\Factory\MediaCommentFactory::new()->onAlbum($this->app()->find('XF:User', 1));
+	}
+
+	public function test_a_comment_on_an_album_needs_the_gallery_too()
+	{
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('need the XFMG add-on, which is not installed and active on this forum');
+
+		\Hampel\Seeder\Factory\MediaCommentFactory::new()->onAlbum()->make(['user_id' => 1, 'content_id' => 1]);
+	}
+
 	#[DataProvider('seeders')]
 	public function test_a_seeder_for_an_add_on_the_forum_lacks_refuses_before_creating_anything(string $seeder, string $addOn)
 	{

@@ -90,3 +90,5 @@ First release.
   `catchPhrase()` and `bs()`, which work under the default locale
 - a rating made by a guest before registering, held for a new member awaiting approval and shown
   with them in the approval queue: `PreRegRatingFactory`, and `guests` on the `Resource` seeder
+- comments on a Media Gallery album: `MediaCommentFactory::onAlbum()`, and `album_comments` on the
+  `Media` seeder

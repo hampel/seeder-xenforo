@@ -48,7 +48,7 @@ class SampleSeeder extends AbstractSeeder
 		}
 		if (\XF::isAddOnActive('XFMG'))
 		{
-			$this->call(MediaSeeder::class, ['media' => 2, 'categories' => 1, 'albums' => 1, 'hidden' => 1, 'authors' => 2, 'comments' => 2]);
+			$this->call(MediaSeeder::class, ['media' => 2, 'categories' => 1, 'albums' => 1, 'hidden' => 1, 'authors' => 2, 'comments' => 2, 'album_comments' => 2]);
 		}
 
 		$this->call(WarningSeeder::class, ['warnings' => 5, 'definitions' => 2, 'members' => 2]);

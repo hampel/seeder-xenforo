@@ -595,6 +595,16 @@ asserts that creating a member leaves the table as it was.
   matching, every feed row dated as its comment; every resource, thread and media page 200 on its
   own template, bar the item in the private album, refused to a guest as it should be; no alert,
   moderator log or server error; cleaned with no row or file left.
+- **Comments on an album**, which the suite cannot reach either. Seed `Media` with
+  `album_comments=3` as a named batch and read back the album's comment count, last comment date,
+  id and name, each comment dated after the album and in order, and a news feed row dated as each
+  comment is; fetch the album as a guest and find each comment. For an album in a category, the
+  category's count moves too, and `moderated()` puts the comment in the approval queue. First done
+  on 2026-12-02 on the development forum (Media Gallery active), from the working tree: three
+  comments on a public album, every value above matching, the album page 200 on `xfmg_album_view`
+  with all three shown; in a script rolled back after, two comments on an album in a category
+  counted on both, and a moderated one on a new public album queued; no alert, mail or server
+  error from it; cleaned with every count back and no file left. Not yet done: from a zip.
 - **A rating made before registering, in the approval queue**, which the suite cannot reach
   either. Seed `Resource` with `guests=2` as a named batch and read back each `xf_pre_reg_action`
   row: the Resource Manager's action class, the resource, a member awaiting approval with an
