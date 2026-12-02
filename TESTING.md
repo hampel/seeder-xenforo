@@ -646,7 +646,10 @@ asserts that creating a member leaves the table as it was.
   registered, `anonymous()` stored, a second action for the same member refused, six stars
   refused. On 2026-12-03 from the 1.0.0b16 zip on both disposable forums, neither with that
   add-on: four actions for four members awaiting approval, each with an approval queue row;
-  cleaned to the counts. Not yet done: the stars on a page, approving the member.
+  cleaned to the counts. The same day `Hampel/HideResourceRatings` compared the approval queue
+  page, from both zips on 2.3.13 / PHP 8.3 with an administrator signed in and `guests=2`: eight
+  *Pre-registration action* entries, the stars hidden with that add-on on and shown with it off,
+  no alert or mail. Not yet done: approving the member.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed
