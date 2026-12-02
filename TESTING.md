@@ -664,7 +664,10 @@ asserts that creating a member leaves the table as it was.
   **Cleaning that batch then left both ratings and their news feed rows**: Resource Manager 2.3.13
   deletes a resource's ratings by matching their ids against `resource_version_id`, so a rating
   Seeder did not record survives its resource. Seeder's own ratings are recorded and removed one
-  by one, so they are not affected.
+  by one, so they are not affected. **Both handled in 1.0.0b17**, proved the same day from a b17
+  zip in the same kind of sandbox: `guests` with the option off printed its notice, and with it on
+  did not; two members approved with the option on, their ratings made and alerted, and cleaning
+  the batch removed both ratings, the alerts and the news feed rows, every count back.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed
