@@ -3,13 +3,14 @@
 use Hampel\Seeder\Factory\Concerns\WritesPosts;
 use XF\Mvc\Entity\Entity;
 use XF\Service\Thread\ReplierService;
+use XF\Service\ThreadQuestion\MarkSolutionService;
 
 /**
  * A reply to a thread, written through XenForo's own replier and dated after the thread's last
  * post - so replies made one after another come out in order. Its notifications are never sent.
  *
  * Besides the post's columns, the attributes are message, message_parts, attachments, deleted and
- * log_ip, as for a thread.
+ * log_ip, as for a thread, and solution.
  */
 class PostFactory extends AbstractFactory
 {
@@ -28,6 +29,7 @@ class PostFactory extends AbstractFactory
 			'attachments' => 0,
 			'deleted' => false,
 			'delete_reason' => '',
+			'solution' => false,
 			'deleted_by' => null,
 			'log_ip' => false,
 			'message' => function (array $attributes) use ($context)
@@ -54,6 +56,16 @@ class PostFactory extends AbstractFactory
 	 * @return static
 	 */
 	public function moderated() { return $this->state(['message_state' => 'moderated']); }
+
+	/**
+	 * The solution to its question: the thread has to be a question thread, and the reply visible.
+	 * Marked as XenForo marks one, by the thread's author, so the thread shows it and the reply's
+	 * author is counted as having given a solution - with no alert to them. A solution marked
+	 * already is replaced, as on the forum.
+	 *
+	 * @return static
+	 */
+	public function solution() { return $this->state(['solution' => true]); }
 
 	/**
 	 * Posted and then soft-deleted, with a deletion log entry.
@@ -118,9 +130,21 @@ class PostFactory extends AbstractFactory
 		$post = $replier->getPost();
 		$own = array_diff_key($attributes, array_flip(
 			['thread_id', 'user_id', 'message', 'message_parts', 'attachments', 'post_date',
-				'deleted', 'delete_reason', 'deleted_by', 'log_ip']
+				'deleted', 'delete_reason', 'deleted_by', 'log_ip', 'solution']
 		));
 		$this->fill($post, $own);
+
+		if (!empty($attributes['solution']))
+		{
+			if ($thread->discussion_type !== 'question')
+			{
+				throw new \InvalidArgumentException("Only a reply in a question thread can be its solution, and thread {$thread->thread_id} is a {$thread->discussion_type} thread");
+			}
+			if (!empty($attributes['deleted']) || ($attributes['message_state'] ?? 'visible') !== 'visible')
+			{
+				throw new \InvalidArgumentException('A solution has to be a visible reply, not one awaiting approval or deleted');
+			}
+		}
 
 		$this->pending($post, [
 			'service' => $replier,
@@ -132,6 +156,7 @@ class PostFactory extends AbstractFactory
 			'delete_reason' => $attributes['delete_reason'],
 			'deleted_by' => $attributes['deleted_by'],
 			'log_ip' => !empty($attributes['log_ip']),
+			'solution' => !empty($attributes['solution']),
 		]);
 
 		return $post;
@@ -163,6 +188,29 @@ class PostFactory extends AbstractFactory
 		{
 			self::logIpFor($entity, $pending);
 		}
+
+		if ($pending['solution'])
+		{
+			$this->markSolution($entity);
+		}
+	}
+
+	/**
+	 * Through XenForo's service, as the thread's author would mark it, with its alert switched off.
+	 * Marking saves the thread.
+	 */
+	protected function markSolution(Entity $post): void
+	{
+		$thread = $post->Thread;
+		static::silence($thread);
+
+		$asker = $thread->User ?: $this->author($thread->user_id);
+		\XF::asVisitor($asker, function () use ($thread, $post)
+		{
+			$marker = \XF::service(MarkSolutionService::class, $thread);
+			$marker->setNotify(false);
+			$marker->markSolution($post);
+		});
 	}
 
 	protected function clockFor(Entity $entity): ?int

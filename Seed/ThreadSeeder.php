@@ -1,5 +1,6 @@
 <?php namespace Hampel\Seeder\Seed;
 
+use Hampel\Seeder\Factory\ContentVoteFactory;
 use Hampel\Seeder\Factory\ForumFactory;
 use Hampel\Seeder\Factory\PostFactory;
 use Hampel\Seeder\Factory\PrefixFactory;
@@ -34,6 +35,10 @@ use XF\Repository\TagRepository;
  *               authors (0). A discussion forum made by the run takes poll threads when this
  *               is set. A forum that does not take them gets none: an article, question or
  *               suggestion forum, or an existing forum whose settings leave polls out
+ *     solved    how many question threads get a solution: one more reply, by another author,
+ *               marked as the answer. Only visible question threads get one (0)
+ *     votes     the most votes each suggestion gets, from the authors; each gets between none
+ *               and this many, and never more than there are other authors to cast them (0)
  *     states    1 to add threads and replies that are awaiting approval or soft-deleted, about
  *               one in six of each; 0 for everything visible (0)
  *     ips       1 to log the address of every thread and reply, and give each author made here
@@ -192,7 +197,66 @@ class ThreadSeeder extends AbstractSeeder
 			$replies = $replies->withIp();
 		}
 
-		$threads->has($replies)->create();
+		$made = $threads->has($replies)->create();
+
+		$this->solve($made, $authors, $this->count('solved', 0));
+		$this->voteOn($made, $authors, $this->count('votes', 0));
+	}
+
+	/**
+	 * A solution for each of the first so many visible question threads: a reply by one of the
+	 * other authors - or a new member, where there is no other - marked as the answer.
+	 */
+	private function solve(iterable $threads, iterable $authors, int $wanted): void
+	{
+		foreach ($threads AS $thread)
+		{
+			if ($wanted <= 0)
+			{
+				return;
+			}
+			if ($thread->discussion_type !== 'question' || $thread->discussion_state !== 'visible')
+			{
+				continue;
+			}
+
+			$others = [];
+			foreach ($authors AS $author)
+			{
+				if ($author->user_id !== $thread->user_id)
+				{
+					$others[] = $author;
+				}
+			}
+
+			PostFactory::new()->for($thread)->recycle($others)->solution()->create();
+			$wanted--;
+		}
+	}
+
+	/**
+	 * Up to so many votes on each visible suggestion, from the authors other than its own.
+	 */
+	private function voteOn(iterable $threads, iterable $authors, int $most): void
+	{
+		$pool = [];
+		foreach ($authors AS $author)
+		{
+			$pool[] = $author;
+		}
+		$most = min($most, max(0, count($pool) - 1));
+		if (!$most)
+		{
+			return;
+		}
+
+		foreach ($threads AS $thread)
+		{
+			if ($thread->discussion_type === 'suggestion' && $thread->discussion_state === 'visible')
+			{
+				ContentVoteFactory::new()->for($thread)->recycle($pool)->count([0, $most])->create();
+			}
+		}
 	}
 
 	/**

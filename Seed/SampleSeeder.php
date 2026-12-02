@@ -31,7 +31,7 @@ class SampleSeeder extends AbstractSeeder
 		$this->call(ThreadSeeder::class, ['threads' => 8, 'replies' => 3, 'authors' => 4, 'prefix' => 1, 'reactions' => 2, 'states' => 1, 'tags' => 3, 'featured' => 1, 'sticky' => 1, 'polls' => 1, 'ips' => 1]);
 		foreach (['article', 'question', 'suggestion'] AS $type)
 		{
-			$this->call(ThreadSeeder::class, ['threads' => 2, 'replies' => 2, 'authors' => 2, 'prefix' => 0, 'forum_type' => $type]);
+			$this->call(ThreadSeeder::class, ['threads' => 2, 'replies' => 2, 'authors' => 2, 'prefix' => 0, 'forum_type' => $type, 'solved' => 1, 'votes' => 1]);
 		}
 		// a category, a forum in it and a forum inside that, so a tree is made and cleaned
 		$this->call(DefaultSeeder::class, ['users' => 2, 'forums' => 1, 'categories' => 1, 'subforums' => 1, 'threads' => 2, 'replies' => 1, 'prefix' => 0]);

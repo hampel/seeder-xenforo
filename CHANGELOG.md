@@ -92,3 +92,5 @@ First release.
   with them in the approval queue: `PreRegRatingFactory`, and `guests` on the `Resource` seeder
 - comments on a Media Gallery album: `MediaCommentFactory::onAlbum()`, and `album_comments` on the
   `Media` seeder
+- solutions to questions and votes on suggestions and answers: `PostFactory::solution()`,
+  `ContentVoteFactory`, and `solved` and `votes` on the `Thread` seeder

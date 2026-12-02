@@ -10,7 +10,7 @@ use Hampel\Seeder\Factory\UserFactory;
  *
  * Parameters: users (20), forums (2), forum_types (0), categories (0), subforums (0), and those of
  * the Thread seeder - threads (12), replies (5), prefix (1), reactions (0), tags (0), featured (0),
- * sticky (0), polls (0), states (0), permission_groups (0), ips (0).
+ * sticky (0), polls (0), solved (0), votes (0), states (0), permission_groups (0), ips (0).
  *
  * With categories=N the forums are put inside N categories, by turns. With subforums=N each forum
  * has between one and N forums inside it, and the threads go to those too.

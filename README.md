@@ -95,7 +95,7 @@ ignored and exits 1.
 |---|---|---|
 | `Default` | members, forums, and threads by those members in those forums | `users` (20), `forums` (2), `forum_types` *(since 1.0.0b2)* (0; 1 makes the forums of each type in turn: discussion, article, question, suggestion), `categories` *(since 1.0.0b6)* (0; puts the forums inside that many categories, by turns), `subforums` *(since 1.0.0b6)* (0; gives each forum between one and that many forums inside it, with threads), and those of `Thread` |
 | `User` | members | `users` (20), `access` (0; more members, each with another way into their account), `active` (0; more members who have used the forum without posting), `moderated` (0; more members awaiting approval), `passwordless` (0; more members who registered through a connected account and have no password), `no_auth` (0; more members with no authentication record at all), `banned` (0; more members who are banned, by turns permanently and for thirty days, and one moderator who banned them), `bouncing` (0; more members whose mail bounced), `admins` *(since 1.0.0b3)* (0; more members who are administrators, with no administrator permissions; see *Members*), `moderators` *(since 1.0.0b11)* (0; more members who are super moderators, with no moderator permissions), `permitted` *(since 1.0.0b3)* (0; more members who hold the permissions in `permissions`, through a user group made to grant them), `permissions` (which: `general.bypassFloodCheck`, or `conversation.maxRecipients:50` where the value is not allow; several separated by commas), `changes` *(since 1.0.0b4)* (0; more members who have changed their account, some of it changed by an administrator), `renamed` *(since 1.0.0b4)* (0; more members who have changed their name, some with a later request rejected or awaiting approval), `rejected` *(since 1.0.0b4)* (0; more members whose registration was rejected, by turns by the spam check and by a moderator), `ips` *(since 1.0.0b4)* (0; 1 gives every member made an IP log; see *Members*), `registered` *(since 1.0.0b10)* (0; 1 has every member made register through XenForo's registration service, so other add-ons' reactions to a registration happen; see *Members*) |
-| `Thread` | threads with replies, and a prefix | `threads` (12), `replies` (5, the most per thread), `authors` (5), `forum` (an existing forum's node id; a new forum if omitted), `forum_type` *(since 1.0.0b2)* (`discussion`; the type of the forum that is made), `prefix` (1, or 0 for none), `reactions` (0; the most per post), `tags` (0; how many different tags to file threads under), `featured` (0; how many of the threads are featured), `sticky` *(since 1.0.0b2)* (0; how many of the threads are sticky), `polls` *(since 1.0.0b2)* (0; how many of the threads have a poll, with votes from the authors), `states` (0; 1 adds threads and replies awaiting approval or soft-deleted), `permission_groups` *(since 1.0.0b5)* (0; user groups each denying its members others' threads in one forum, with the authors spread across them; see *Members*), `ips` *(since 1.0.0b4)* (0; 1 logs the address of every thread and reply, and gives each author made an IP log) |
+| `Thread` | threads with replies, and a prefix | `threads` (12), `replies` (5, the most per thread), `authors` (5), `forum` (an existing forum's node id; a new forum if omitted), `forum_type` *(since 1.0.0b2)* (`discussion`; the type of the forum that is made), `prefix` (1, or 0 for none), `reactions` (0; the most per post), `tags` (0; how many different tags to file threads under), `featured` (0; how many of the threads are featured), `sticky` *(since 1.0.0b2)* (0; how many of the threads are sticky), `polls` *(since 1.0.0b2)* (0; how many of the threads have a poll, with votes from the authors), `solved` *(since 1.0.0b16)* (0; how many question threads get a reply marked as the solution), `votes` *(since 1.0.0b16)* (0; the most votes each suggestion gets, from the authors), `states` (0; 1 adds threads and replies awaiting approval or soft-deleted), `permission_groups` *(since 1.0.0b5)* (0; user groups each denying its members others' threads in one forum, with the authors spread across them; see *Members*), `ips` *(since 1.0.0b4)* (0; 1 logs the address of every thread and reply, and gives each author made an IP log) |
 | `SearchForum` *(since 1.0.0b2)* | search forums, each listing one forum's threads | `search_forums` (2), `forum` (an existing forum's node id; if omitted a new forum is made and given threads by `Thread`, whose parameters apply) |
 | `Conversation` | conversations between members, with replies | `conversations` (5), `messages` (10; in each, the first included), `participants` (3; the most in one, the starter included), `members` (6; created for them to be between) |
 | `ProfilePost` *(since 1.0.0b9)* | profile posts between members, status updates, and comments on both | `posts` (8; each by one member on another's profile), `statuses` (3; each a member's post on their own profile), `comments` (2; the most on each), `members` (4; created for them to be between) |
@@ -293,7 +293,8 @@ ThreadFactory::new()
 | `ForumFactory` | a forum; the entity returned is its node | `type($id)`, `article()`, `question()`, `suggestion()`, `allowing(...$threadTypes)`, all *(since 1.0.0b2)*; `in($parent)` *(since 1.0.0b6)* |
 | `SearchForumFactory` *(since 1.0.0b2)* | a search forum; the entity returned is its node | `searching($forums)`, `in($parent)` *(since 1.0.0b6)* |
 | `ThreadFactory` | a thread and its first post | `locked()`, `sticky()`, `featured()`, `moderated()`, `deleted($reason, $by)`, `long()`, `withQuote()`, `withList()`, `withImage()`, `withLinks()`, `withFormatting()`, `withAttachment(n)`, `withPrefix($prefix)`, `withTags([...])`, `withPoll($choices, $votes)` *(since 1.0.0b2)*, `votedByAll()` *(since 1.0.0b9)*, `withIp()` *(since 1.0.0b4)* |
-| `PostFactory` | a reply | `moderated()`, `deleted($reason, $by)`, `withQuote()`, `withAttachment(n)`, `withIp()` *(since 1.0.0b4)* |
+| `PostFactory` | a reply | `moderated()`, `deleted($reason, $by)`, `withQuote()`, `withAttachment(n)`, `withIp()` *(since 1.0.0b4)*, `solution()` *(since 1.0.0b16)* |
+| `ContentVoteFactory` *(since 1.0.0b16)* | a member's vote on a suggestion, or on a reply in a question thread | `for($thread)` or `for($post)`, `down()` |
 | `ReactionFactory` | a member's reaction, by default to a post | `for($post)` or `for($thread)`, `reaction($id)` |
 | `PrefixFactory` | a thread prefix; `node_ids` lists the forums that offer it | |
 
@@ -322,9 +323,24 @@ removes the rows with the posts, which XenForo itself leaves for its pruning.
 **Forum types, since 1.0.0b2.** `article()`, `question()` and `suggestion()` make a forum of that type, and
 `type($id)` one of any type the forum has. It gets that type's settings as XenForo first offers
 them, and a thread made in it is of the type such a forum starts: an article, a question, a
-suggestion. Nothing more is made of the type - no question has a solution and no suggestion a
-vote. An attribute that is a column of the forum's own row, such as `allow_posting`, can be
+suggestion. An attribute that is a column of the forum's own row, such as `allow_posting`, can be
 given to `create()` beside the node's.
+
+**Solutions and votes, since 1.0.0b16.** `PostFactory::new()->for($question)->solution()` makes
+a reply and marks it as the question's solution, as its asker would: the thread shows it and the
+reply's author is counted as having given a solution, with no alert. A second replaces the first.
+`ContentVoteFactory::new()->for($suggestion)->recycle($members)` is a vote on a suggestion, and
+`for($reply)` one on an answer in a question thread; `down()` makes it a downvote where the forum
+takes them. The voter is one of the members given to `recycle()`, never the author and never
+twice, and a new member if nobody is left. A vote moves the content's score and count, and an
+answer's author's score, as XenForo counts them. It is written through the entity, since
+XenForo's own voting queues a webhook.
+
+```php
+$answer = PostFactory::new()->for($question)->solution()->create();
+ContentVoteFactory::new()->for($suggestion)->recycle($members)->count(5)->create();
+ContentVoteFactory::new()->for($answer)->down()->create();
+```
 
 **Search forums, since 1.0.0b2.** `SearchForumFactory` makes a search forum listing every visible thread, and
 `searching($forums)` narrows it to the forums named. Its results are worked out as it is made,

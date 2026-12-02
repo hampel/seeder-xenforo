@@ -595,6 +595,18 @@ asserts that creating a member leaves the table as it was.
   matching, every feed row dated as its comment; every resource, thread and media page 200 on its
   own template, bar the item in the private album, refused to a guest as it should be; no alert,
   moderator log or server error; cleaned with no row or file left.
+- **Solutions and votes on the forum's own pages.** The suite proves the rows, the counts and the
+  refusals, and that nobody is alerted; it cannot see a page. Seed `Thread` with
+  `forum_type=question` and `solved=3`, and again with `forum_type=suggestion` and `votes=3`, as
+  named batches; fetch a solved question and a suggestion with votes as a guest, and find the
+  solution shown under the question and the score on the suggestion. First done on 2026-12-02 on
+  the development forum, from the working tree: three solved questions, each answer by another
+  author, visible, and counted once for its author; five votes on two of four suggestions, each
+  thread's score and count matching its rows, none by its author or before it; both pages 200 on
+  `thread_view_type_question` and `thread_view_type_suggestion`, the first with the solution
+  highlighted, the second with its score and vote buttons; no alert, moderator log or server error;
+  cleaned with every count back. Not yet done: a vote on an answer seen on a page, or any of it
+  from a zip.
 - **Comments on an album**, which the suite cannot reach either. Seed `Media` with
   `album_comments=3` as a named batch and read back the album's comment count, last comment date,
   id and name, each comment dated after the album and in order, and a news feed row dated as each
