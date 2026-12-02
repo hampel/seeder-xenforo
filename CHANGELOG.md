@@ -94,3 +94,5 @@ First release.
   `Media` seeder
 - solutions to questions and votes on suggestions and answers: `PostFactory::solution()`,
   `ContentVoteFactory`, and `solved` and `votes` on the `Thread` seeder
+- conversation recipients who never reply and never read it: `ConversationFactory::silent()`, and
+  `silent` on the `Conversation` seeder

@@ -149,6 +149,71 @@ class ConversationTest extends TestCase
 		ConversationFactory::new()->from($starter)->to([$starter])->create();
 	}
 
+	public function test_a_silent_recipient_never_writes_or_reads_and_the_others_do()
+	{
+		$this->recordInto('test-conversation-silent');
+		$db = $this->app()->db();
+		$members = $this->members(4);
+		$quiet = UserFactory::new()->create(['register_date' => 1600000000]);
+
+		$conversation = ConversationFactory::new()->recycle($members)->to(2)->silent([$quiet])
+			->has(ConversationMessageFactory::new()->count(12))
+			->create(['start_date' => time() - 86400 * 20]);
+		$id = $conversation->conversation_id;
+
+		$participants = ConversationFactory::describe($conversation)['participants'];
+		$this->assertCount(4, $participants, 'the starter, two recipients and the silent one');
+		$this->assertContains($quiet->user_id, $participants);
+		$this->assertSame([$quiet->user_id], ConversationFactory::describe($conversation)['silent']);
+		$this->assertSame([$quiet->user_id], ConversationFactory::silentIn($id));
+
+		$authors = array_map('intval', $db->fetchAllColumn('SELECT DISTINCT user_id FROM xf_conversation_message WHERE conversation_id = ?', $id));
+		$this->assertNotContains($quiet->user_id, $authors);
+		$this->assertCount(3, $authors, 'everyone else wrote');
+		$this->assertDatabaseHas('xf_conversation_recipient', ['conversation_id' => $id, 'user_id' => $quiet->user_id, 'recipient_state' => 'active', 'last_read_date' => 0]);
+		$this->assertDatabaseHas('xf_conversation_user', ['conversation_id' => $id, 'owner_user_id' => $quiet->user_id, 'is_unread' => 1]);
+		$this->assertSame(1, (int) $db->fetchOne('SELECT conversations_unread FROM xf_user WHERE user_id = ?', $quiet->user_id));
+
+		$this->expectExceptionMessage('as a recipient who never replies');
+		ConversationMessageFactory::new()->for($conversation)->create(['user_id' => $quiet->user_id]);
+	}
+
+	public function test_silent_by_number_draws_from_the_recycled_members_not_already_in_it()
+	{
+		$this->recordInto('test-conversation-silent-n');
+		$members = $this->members(3);
+
+		$conversations = ConversationFactory::new()->recycle($members)->from($members[0])->to([$members[1]])->silent(1)->count(6)->create();
+
+		foreach ($conversations AS $conversation)
+		{
+			$this->assertSame([$members[2]->user_id], ConversationFactory::silentIn($conversation->conversation_id));
+		}
+	}
+
+	public function test_a_conversation_to_one_silent_recipient_is_never_answered()
+	{
+		$this->recordInto('test-conversation-welcome');
+		[$starter, $member] = $this->members(2);
+
+		$conversation = ConversationFactory::new()->from($starter)->to([])->silent([$member])->create();
+		$this->assertSame([$member->user_id], ConversationFactory::silentIn($conversation->conversation_id));
+		$this->assertDatabaseHas('xf_conversation_master', ['conversation_id' => $conversation->conversation_id, 'recipient_count' => 2, 'reply_count' => 0]);
+
+		try
+		{
+			ConversationMessageFactory::new()->for($conversation)->create();
+			$this->fail('a reply was written with nobody but the starter and a silent recipient in it');
+		}
+		catch (\InvalidArgumentException $e)
+		{
+			$this->assertStringContainsString('has nobody to reply', $e->getMessage());
+		}
+
+		$this->expectExceptionMessage('cannot be a recipient who never replies');
+		ConversationFactory::new()->from($starter)->to([$member])->silent([$starter])->create();
+	}
+
 	public function test_cleaning_removes_everything_and_puts_unread_counts_back()
 	{
 		// the members go in a batch of their own, so that they outlive the clean
@@ -165,7 +230,7 @@ class ConversationTest extends TestCase
 		$created = $recorder->created();
 		$this->assertCount(2, $created['XF:ConversationMaster']);
 		$this->assertCount(8, $created['XF:ConversationMessage']);
-		$this->assertSame(['id', 'title', 'user_id', 'participants', 'first_message_id'], array_keys($created['XF:ConversationMaster'][0]));
+		$this->assertSame(['id', 'title', 'user_id', 'participants', 'first_message_id', 'silent'], array_keys($created['XF:ConversationMaster'][0]));
 		$this->assertSame(['id', 'conversation_id', 'user_id', 'message_date'], array_keys($created['XF:ConversationMessage'][0]));
 
 		$result = (new Cleaner())->clean($batch);
@@ -215,6 +280,27 @@ class ConversationTest extends TestCase
 
 		(new Cleaner())->clean('test-conversation-seeder');
 		$this->assertSame($users, (int) $db->fetchOne('SELECT COUNT(*) FROM xf_user'));
+	}
+
+	public function test_the_seeder_sends_some_conversations_to_a_new_member_who_never_replies()
+	{
+		$tester = new CommandTester(new Run());
+
+		$code = $tester->execute(['seeder' => 'Conversation', '-p' => ['conversations=3', 'messages=5', 'members=3', 'silent=2'], '--batch' => 'test-conversation-silent-seeder', '--seed' => '3'], ['capture_stderr_separately' => true]);
+
+		$this->assertSame(0, $code, $tester->getDisplay() . $tester->getErrorOutput());
+		$created = json_decode($tester->getDisplay(), true)['created'];
+		$this->assertCount(5, $created['XF:User'], 'the three members and one for each silent recipient');
+		$silent = array_merge(...array_column($created['XF:ConversationMaster'], 'silent'));
+		$this->assertCount(2, $silent);
+		$this->assertCount(2, array_unique($silent));
+		foreach ($silent AS $userId)
+		{
+			$this->assertDatabaseCount('xf_conversation_message', 0, ['user_id' => $userId]);
+			$this->assertDatabaseCount('xf_conversation_recipient', 1, ['user_id' => $userId]);
+		}
+
+		$this->assertSame([], (new Cleaner())->clean('test-conversation-silent-seeder')['failed']);
 	}
 
 	private function recordInto(string $batch): CollectingRecorder

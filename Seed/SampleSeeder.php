@@ -36,7 +36,7 @@ class SampleSeeder extends AbstractSeeder
 		// a category, a forum in it and a forum inside that, so a tree is made and cleaned
 		$this->call(DefaultSeeder::class, ['users' => 2, 'forums' => 1, 'categories' => 1, 'subforums' => 1, 'threads' => 2, 'replies' => 1, 'prefix' => 0]);
 		$this->call(SearchForumSeeder::class, ['search_forums' => 2, 'threads' => 3, 'replies' => 1, 'authors' => 2, 'prefix' => 0]);
-		$this->call(ConversationSeeder::class, ['conversations' => 2, 'messages' => 4, 'members' => 3]);
+		$this->call(ConversationSeeder::class, ['conversations' => 2, 'messages' => 4, 'members' => 3, 'silent' => 1]);
 		$this->call(UserSeeder::class, ['users' => 0, 'access' => 5, 'active' => 2, 'moderated' => 2, 'passwordless' => 1, 'no_auth' => 1, 'banned' => 2, 'bouncing' => 1, 'admins' => 1, 'moderators' => 1, 'changes' => 1, 'renamed' => 3, 'rejected' => 2, 'ips' => 1]);
 		$this->call(ProfilePostSeeder::class, ['posts' => 2, 'statuses' => 1, 'comments' => 2, 'members' => 2]);
 		$this->call(UserFieldSeeder::class, ['fields' => 4, 'members' => 3]);

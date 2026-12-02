@@ -11,7 +11,8 @@ use XF\Service\Conversation\ReplierService;
  * conversation's participants, so a conversation with replies always has messages from more than
  * one author. **Each is dated strictly after the message before it**, never in the same second,
  * so anything that tells messages apart by date - "send only what is newer" - has something to
- * work on.
+ * work on. **Nobody sent the conversation as a silent recipient writes one**: see
+ * ConversationFactory::silent().
  *
  * Besides the message's columns, the attributes are conversation_id, user_id, message and
  * message_date.
@@ -99,6 +100,10 @@ class ConversationMessageFactory extends AbstractFactory
 		{
 			throw new \InvalidArgumentException("A reply needs an author: there is no member {$attributes['user_id']}");
 		}
+		if (in_array($author->user_id, ConversationFactory::silentIn($conversation->conversation_id), true))
+		{
+			throw new \InvalidArgumentException("Member {$author->user_id} was sent conversation {$conversation->conversation_id} as a recipient who never replies");
+		}
 
 		$replier = \XF::asVisitor($author, function () use ($conversation, $author, $attributes)
 		{
@@ -161,10 +166,10 @@ class ConversationMessageFactory extends AbstractFactory
 			$conversationId
 		));
 
-		$others = array_values(array_diff($participants, [$last]));
+		$others = array_values(array_diff($participants, [$last], ConversationFactory::silentIn($conversationId)));
 		if (!$others)
 		{
-			throw new \InvalidArgumentException("Conversation {$conversationId} has nobody in it to reply");
+			throw new \InvalidArgumentException("Conversation {$conversationId} has nobody to reply: only the last author and recipients who never reply");
 		}
 
 		return $others[mt_rand(0, count($others) - 1)];

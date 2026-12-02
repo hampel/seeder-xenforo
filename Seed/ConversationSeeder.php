@@ -15,6 +15,8 @@ use Hampel\Seeder\Factory\UserFactory;
  *     participants    the most members in one, the starter included; each has between two and
  *                     this many (3)
  *     members         how many members to create for them to be between (6)
+ *     silent          how many of the conversations are also sent to a new member who never
+ *                     replies and never reads it, and is in nothing else (0)
  *
  * Nobody is alerted or emailed about any of it.
  */
@@ -28,13 +30,19 @@ class ConversationSeeder extends AbstractSeeder
 
 		$members = $this->param('member_pool') ?? UserFactory::new()->count(max(2, $this->count('members', 6)))->create();
 
+		$silent = min($conversations, $this->count('silent', 0));
+
 		for ($i = 0; $i < $conversations; $i++)
 		{
-			ConversationFactory::new()
+			$conversation = ConversationFactory::new()
 				->recycle($members)
-				->to(mt_rand(1, $most - 1))
-				->has(ConversationMessageFactory::new()->count($replies))
-				->create();
+				->to(mt_rand(1, $most - 1));
+			if ($i < $silent)
+			{
+				$conversation = $conversation->silent([UserFactory::new()->create()]);
+			}
+
+			$conversation->has(ConversationMessageFactory::new()->count($replies))->create();
 		}
 	}
 }

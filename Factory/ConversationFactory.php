@@ -13,9 +13,12 @@ use XF\Service\Conversation\CreatorService;
  *
  *     message      the first message, as BB code
  *     recipients   the ids of the members it is sent to; the starter is a participant as well
+ *     silent       the ids of more members it is sent to, who never reply and never read it
  *     start_date   when it was started, which is also the first message's date
  *
- * Replies are made with ConversationMessageFactory, usually through has().
+ * Replies are made with ConversationMessageFactory, usually through has(). **A silent recipient is
+ * never chosen to write one, and one given as a reply's author is refused** - but only while the
+ * process that made the conversation is running, since nothing in the forum's tables marks them.
  */
 class ConversationFactory extends AbstractFactory
 {
@@ -23,6 +26,9 @@ class ConversationFactory extends AbstractFactory
 
 	/** @var \WeakMap what each unsaved conversation still needs when it is stored */
 	private static $pending;
+
+	/** @var array<int, int[]> the silent recipients of each conversation made in this process */
+	private static $silent = [];
 
 	public function definition()
 	{
@@ -34,12 +40,13 @@ class ConversationFactory extends AbstractFactory
 			{
 				return $this->others(1, [(int) $attributes['user_id']]);
 			},
+			'silent' => [],
 			'title' => $context->faker->threadTitle(),
 			'message' => $context->faker->bbCodeMessage(['short']),
 			'start_date' => function (array $attributes) use ($context)
 			{
 				$latest = 0;
-				foreach (array_merge([$attributes['user_id']], $attributes['recipients']) AS $userId)
+				foreach (array_merge([$attributes['user_id']], (array) $attributes['recipients'], (array) $attributes['silent']) AS $userId)
 				{
 					$user = \XF::em()->find('XF:User', $userId);
 					$latest = max($latest, $user ? $user->register_date : 0);
@@ -82,6 +89,50 @@ class ConversationFactory extends AbstractFactory
 	}
 
 	/**
+	 * Sent as well to this many more members, or to these members - by entity or by id - who never
+	 * write in it and never open it, as a forum's welcome message usually is. Replies made with it
+	 * leave them out. A number draws from the members given to recycle() that are not already in
+	 * it, as to() does, and makes new members for the rest.
+	 *
+	 * `to([])->silent([$member])` is a conversation sent to that member alone and never answered.
+	 *
+	 * @param int|iterable $recipients
+	 *
+	 * @return static
+	 */
+	public function silent($recipients)
+	{
+		if (is_int($recipients))
+		{
+			return $this->state(function (array $attributes) use ($recipients)
+			{
+				return ['silent' => function (array $attributes) use ($recipients)
+				{
+					return $this->others($recipients, array_merge([(int) $attributes['user_id']], array_map('intval', (array) $attributes['recipients'])));
+				}];
+			});
+		}
+
+		$ids = [];
+		foreach ($recipients AS $recipient)
+		{
+			$ids[] = $recipient instanceof Entity ? $recipient->user_id : (int) $recipient;
+		}
+
+		return $this->state(['silent' => $ids]);
+	}
+
+	/**
+	 * The members sent this conversation who are never to reply, if it was made in this process.
+	 *
+	 * @return int[]
+	 */
+	public static function silentIn(int $conversationId): array
+	{
+		return self::$silent[$conversationId] ?? [];
+	}
+
+	/**
 	 * @return static started by this member
 	 */
 	public function from(User $starter)
@@ -99,6 +150,7 @@ class ConversationFactory extends AbstractFactory
 				'SELECT user_id FROM xf_conversation_recipient WHERE conversation_id = ? ORDER BY user_id', $entity->conversation_id
 			)),
 			'first_message_id' => $entity->first_message_id,
+			'silent' => self::silentIn($entity->conversation_id),
 		];
 	}
 
@@ -106,8 +158,14 @@ class ConversationFactory extends AbstractFactory
 	{
 		$starter = $this->member($attributes['user_id']);
 
+		$silent = array_values(array_unique(array_map('intval', (array) $attributes['silent'])));
+		if (in_array($starter->user_id, $silent, true))
+		{
+			throw new \InvalidArgumentException("Member {$starter->user_id} starts the conversation, so cannot be a recipient who never replies");
+		}
+
 		$recipients = [];
-		foreach (array_unique(array_map('intval', (array) $attributes['recipients'])) AS $userId)
+		foreach (array_unique(array_merge(array_map('intval', (array) $attributes['recipients']), $silent)) AS $userId)
 		{
 			if ($userId !== $starter->user_id)
 			{
@@ -131,10 +189,10 @@ class ConversationFactory extends AbstractFactory
 		});
 
 		$conversation = $creator->getConversation();
-		$this->fill($conversation, array_diff_key($attributes, array_flip(['user_id', 'recipients', 'title', 'message', 'start_date'])));
+		$this->fill($conversation, array_diff_key($attributes, array_flip(['user_id', 'recipients', 'silent', 'title', 'message', 'start_date'])));
 
 		self::$pending = self::$pending ?? new \WeakMap();
-		self::$pending[$conversation] = ['service' => $creator, 'starter' => $starter, 'date' => (int) $attributes['start_date']];
+		self::$pending[$conversation] = ['service' => $creator, 'starter' => $starter, 'date' => (int) $attributes['start_date'], 'silent' => $silent];
 
 		return $conversation;
 	}
@@ -167,6 +225,11 @@ class ConversationFactory extends AbstractFactory
 		\XF::db()->update('xf_conversation_recipient', ['last_read_date' => $date],
 			'conversation_id = ? AND user_id = ?', [$entity->conversation_id, $pending['starter']->user_id]
 		);
+
+		if ($pending['silent'])
+		{
+			self::$silent[$entity->conversation_id] = $pending['silent'];
+		}
 	}
 
 	protected function clockFor(Entity $entity): ?int

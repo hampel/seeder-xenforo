@@ -97,7 +97,7 @@ ignored and exits 1.
 | `User` | members | `users` (20), `access` (0; more members, each with another way into their account), `active` (0; more members who have used the forum without posting), `moderated` (0; more members awaiting approval), `passwordless` (0; more members who registered through a connected account and have no password), `no_auth` (0; more members with no authentication record at all), `banned` (0; more members who are banned, by turns permanently and for thirty days, and one moderator who banned them), `bouncing` (0; more members whose mail bounced), `admins` *(since 1.0.0b3)* (0; more members who are administrators, with no administrator permissions; see *Members*), `moderators` *(since 1.0.0b11)* (0; more members who are super moderators, with no moderator permissions), `permitted` *(since 1.0.0b3)* (0; more members who hold the permissions in `permissions`, through a user group made to grant them), `permissions` (which: `general.bypassFloodCheck`, or `conversation.maxRecipients:50` where the value is not allow; several separated by commas), `changes` *(since 1.0.0b4)* (0; more members who have changed their account, some of it changed by an administrator), `renamed` *(since 1.0.0b4)* (0; more members who have changed their name, some with a later request rejected or awaiting approval), `rejected` *(since 1.0.0b4)* (0; more members whose registration was rejected, by turns by the spam check and by a moderator), `ips` *(since 1.0.0b4)* (0; 1 gives every member made an IP log; see *Members*), `registered` *(since 1.0.0b10)* (0; 1 has every member made register through XenForo's registration service, so other add-ons' reactions to a registration happen; see *Members*) |
 | `Thread` | threads with replies, and a prefix | `threads` (12), `replies` (5, the most per thread), `authors` (5), `forum` (an existing forum's node id; a new forum if omitted), `forum_type` *(since 1.0.0b2)* (`discussion`; the type of the forum that is made), `prefix` (1, or 0 for none), `reactions` (0; the most per post), `tags` (0; how many different tags to file threads under), `featured` (0; how many of the threads are featured), `sticky` *(since 1.0.0b2)* (0; how many of the threads are sticky), `polls` *(since 1.0.0b2)* (0; how many of the threads have a poll, with votes from the authors), `solved` *(since 1.0.0b16)* (0; how many question threads get a reply marked as the solution), `votes` *(since 1.0.0b16)* (0; the most votes each suggestion gets, from the authors), `states` (0; 1 adds threads and replies awaiting approval or soft-deleted), `permission_groups` *(since 1.0.0b5)* (0; user groups each denying its members others' threads in one forum, with the authors spread across them; see *Members*), `ips` *(since 1.0.0b4)* (0; 1 logs the address of every thread and reply, and gives each author made an IP log) |
 | `SearchForum` *(since 1.0.0b2)* | search forums, each listing one forum's threads | `search_forums` (2), `forum` (an existing forum's node id; if omitted a new forum is made and given threads by `Thread`, whose parameters apply) |
-| `Conversation` | conversations between members, with replies | `conversations` (5), `messages` (10; in each, the first included), `participants` (3; the most in one, the starter included), `members` (6; created for them to be between) |
+| `Conversation` | conversations between members, with replies | `conversations` (5), `messages` (10; in each, the first included), `participants` (3; the most in one, the starter included), `members` (6; created for them to be between), `silent` *(since 1.0.0b16)* (0; how many of the conversations are also sent to a new member who never replies or reads it) |
 | `ProfilePost` *(since 1.0.0b9)* | profile posts between members, status updates, and comments on both | `posts` (8; each by one member on another's profile), `statuses` (3; each a member's post on their own profile), `comments` (2; the most on each), `members` (4; created for them to be between) |
 | `UserField` | custom user fields of each kind, and members with values in them | `fields` (4; with 0 the forum's own are used), `members` (20), `filled` (80; the percentage of fields each member has a value in) |
 | `UserUpgrade` | user upgrades, members holding one, and upgrades that have run out | `upgrades` (2; with 0 the forum's own are used), `active` (5), `expired` (5), `members` (10), `hooks` (0; see *User upgrades*), `purchasable` *(since 1.0.0b7)* (0; how many of the upgrades made are offered for sale, though none can be bought) |
@@ -413,7 +413,7 @@ ConversationFactory::new()
 
 | factory | creates | states |
 |---|---|---|
-| `ConversationFactory` | a conversation, its first message and a row for each participant | `from($member)`, `to(n)` or `to([$member, ...])` |
+| `ConversationFactory` | a conversation, its first message and a row for each participant | `from($member)`, `to(n)` or `to([$member, ...])`, `silent(n)` or `silent([$member, ...])` *(since 1.0.0b16)* |
 | `ConversationMessageFactory` | a reply | |
 
 **Every message has its own date.** Each reply is dated at least a second after the message before
@@ -424,6 +424,13 @@ place one exactly.
 **Each reply is from someone other than whoever wrote the message before it**, drawn from the
 conversation's participants, so a conversation with replies has messages from at least two
 members. Set `user_id` on a reply to choose.
+
+**A silent recipient never replies, since 1.0.0b16.** `silent()` sends the conversation to more
+members, as `to()` does, who never write in it and never open it: replies leave them out, a reply
+given one as its author is refused, and the conversation stays unread for them.
+`to([])->silent([$member])` is a conversation to that member alone that nobody answers, as a
+forum's welcome message usually is. Seeder knows who is silent only while the run that made the
+conversation lasts; a reply added by a later run can be from anyone in it.
 
 **It tells nobody.** XenForo's creator and replier are used with their notifications off: no alert
 and no email. The recipients' unread counts do go up, as they would, and come back down when the

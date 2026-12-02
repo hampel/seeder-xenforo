@@ -269,7 +269,10 @@ For conversations: the conversation, its first message and each participant's ro
 asked for; replies alternate authors among the participants and each is later than the last, never
 in the same second; nobody is alerted, mailed or has an address logged; cleaning restores the
 counts and the members' unread totals; removing one reply leaves the conversation pointing at the
-one before.
+one before. A silent recipient is a participant who never writes a reply and never reads it, a
+reply given one as its author is refused, `silent(n)` leaves out whoever is already in it, a
+conversation to one silent recipient cannot be answered, the starter cannot be silent, and the
+seeder's `silent` sends that many conversations to a new member each.
 
 For profile posts: one member's post on another's profile carries both, is visible, within the
 length limit and in the news feed, with its webhook off and nobody alerted, mailed or with an
