@@ -8,19 +8,22 @@ By [Simon Hampel](https://xenforo.com/community/members/sim.4264/).
 [Resource page](https://xenforo.com/community/resources/seeder-test-data-generator.10896/) ·
 [support thread](https://xenforo.com/community/threads/seeder-test-data-generator.240676/)
 
-**This is a beta.** It creates members in the states a forum holds them in - valid, awaiting
-approval, unconfirmed, rejected, banned, bouncing, administrators, moderators, holding permissions,
-with a history of changes and of names - forums, threads with replies, tags,
-reactions, thread prefixes, image attachments, featured and sticky threads, polls with votes, content awaiting
-approval or soft-deleted, forums of each type, search forums, conversations, profile posts and status updates with comments, custom user fields with members' values, user upgrades held and run out, warning
+It creates members in the states a forum holds them in - valid, awaiting approval, unconfirmed,
+rejected, banned, bouncing, administrators, moderators, holding permissions, with a history of
+changes and of names - forums, threads with replies, tags, reactions, thread prefixes, image
+attachments, featured and sticky threads, polls with votes, content awaiting approval or
+soft-deleted, forums of each type, search forums, conversations, profile posts and status updates
+with comments, custom user fields with members' values, user upgrades held and run out, warning
 definitions, warnings, API keys, widgets, who is online, server error log entries, admin log
-entries, moderator log entries, spam trigger and email bounce log entries and IP logs - and, where the forum has them, XenForo Resource Manager resources with ratings, reviews and discussion threads and
-XenForo Media Gallery media items with comments - and removes them again.
+entries, moderator log entries, spam trigger and email bounce log entries and IP logs - and, where
+the forum has them, XenForo Resource Manager resources with ratings, reviews and discussion threads
+and XenForo Media Gallery media items with comments - and removes them again.
 
-Two things to know while it is one:
+Two things to know:
 
-- **The classes your own seeders and factories build on may change before 1.0.** Their
-  namespace will not. See *Your own seeders and factories*.
+- **The classes your own seeders and factories build on are stable from 1.0.0.** A change to
+  `AbstractSeeder`, `AbstractFactory` or `AbstractBulkFactory` that would break a seeder or
+  factory of yours waits for 2.0. See *Your own seeders and factories*.
 - **It has been run beside a few dozen add-ons, not beside yours.** See *Limits* for what another
   add-on can do that this one cannot stop.
 
@@ -968,9 +971,9 @@ entity for either table, so `seeder:list` names them as `xf_failed_job` and `xf_
 ### Your own seeders and factories
 
 **Any add-on can carry seeders for its own content.** Put a class in the add-on's `Seed` directory
-and run it as `Vendor/AddOn:Name`. Until 1.0, `AbstractSeeder`, `AbstractFactory` and
-`AbstractBulkFactory` may still change; the changelog will say when they do. They stay in the
-`Hampel\Seeder` namespace.
+and run it as `Vendor/AddOn:Name`. From 1.0.0, `AbstractSeeder`, `AbstractFactory` and
+`AbstractBulkFactory` change only in ways that leave your classes working until 2.0, and the
+changelog says when they change at all. They stay in the `Hampel\Seeder` namespace.
 
 ```php
 namespace Vendor\AddOn\Seed;
