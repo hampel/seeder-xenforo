@@ -44,7 +44,7 @@ class SampleSeeder extends AbstractSeeder
 		// content that belongs to another add-on, where the forum has it
 		if (\XF::isAddOnActive('XFRM'))
 		{
-			$this->call(ResourceSeeder::class, ['resources' => 3, 'categories' => 1, 'authors' => 2, 'reviews' => 1, 'ratings' => 1, 'featured' => 1, 'discussions' => 1]);
+			$this->call(ResourceSeeder::class, ['resources' => 3, 'categories' => 1, 'authors' => 2, 'reviews' => 1, 'ratings' => 1, 'featured' => 1, 'discussions' => 1, 'guests' => 1]);
 		}
 		if (\XF::isAddOnActive('XFMG'))
 		{

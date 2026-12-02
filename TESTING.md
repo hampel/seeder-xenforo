@@ -595,6 +595,20 @@ asserts that creating a member leaves the table as it was.
   matching, every feed row dated as its comment; every resource, thread and media page 200 on its
   own template, bar the item in the private album, refused to a guest as it should be; no alert,
   moderator log or server error; cleaned with no row or file left.
+- **A rating made before registering, in the approval queue**, which the suite cannot reach
+  either. Seed `Resource` with `guests=2` as a named batch and read back each `xf_pre_reg_action`
+  row: the Resource Manager's action class, the resource, a member awaiting approval with an
+  approval queue row at their registration date, the action dated a few minutes before it and
+  inside XenForo's 21 days, and the rating and review in the action data. Render each member's
+  approval queue entry through its handler, or open the approval queue in a browser, and the
+  rating is shown with its stars. First done on 2026-12-02 on the development forum (Resource
+  Manager active), from the working tree: four actions as above on two resources, each rendered
+  as XenForo's *Pre-registration action* with the review; no stars there, because
+  `Hampel/HideResourceRatings` comments that macro out of the template, and the stock template
+  takes its stars from the stored rating; no alert, mail or server error; cleaned to the counts
+  before. Not yet done: the stars on a forum without that add-on, the page in a browser,
+  `guest()`, `for($member)` and the refusal of a second action for one member, approving the
+  member, or any of it from a zip.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed

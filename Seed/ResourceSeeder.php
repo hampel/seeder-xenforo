@@ -1,6 +1,7 @@
 <?php namespace Hampel\Seeder\Seed;
 
 use Hampel\Seeder\Factory\ForumFactory;
+use Hampel\Seeder\Factory\PreRegRatingFactory;
 use Hampel\Seeder\Factory\ResourceCategoryFactory;
 use Hampel\Seeder\Factory\ResourceFactory;
 use Hampel\Seeder\Factory\ResourceRatingFactory;
@@ -17,6 +18,8 @@ use Hampel\Seeder\Factory\UserFactory;
  *     authors      how many members to create as their authors (3)
  *     reviews      how many ratings with a written review each resource gets (0)
  *     ratings      how many ratings with nothing written each resource gets as well (0)
+ *     guests       how many ratings each resource gets from a guest before registering, each
+ *                  now a new member awaiting approval (0)
  *     featured     how many of the resources are featured (0)
  *     discussions  1 for each resource to have a discussion thread, in a forum made for them (0)
  *     forum        the node id of an existing forum for those threads, instead of a new one
@@ -25,7 +28,9 @@ use Hampel\Seeder\Factory\UserFactory;
  * threads; `discussions` and `forum` apply to the categories this seeder makes.
  *
  * Every resource is visible and has no file. A rating is by one of the other authors, or by a
- * new member where a resource needs more of them than there are. Nobody is alerted or mailed.
+ * new member where a resource needs more of them than there are. A guest's rating is not made:
+ * it waits in the approval queue with its member, and is made only when they are approved.
+ * Nobody is alerted or mailed.
  */
 class ResourceSeeder extends AbstractSeeder
 {
@@ -86,6 +91,8 @@ class ResourceSeeder extends AbstractSeeder
 					$raters[$rating->user_id] = $rating->User;
 				}
 			}
+
+			PreRegRatingFactory::new()->for($resource)->count($this->count('guests', 0))->create();
 		}
 	}
 

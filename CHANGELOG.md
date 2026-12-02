@@ -88,3 +88,5 @@ First release.
   seeders call them, with a value type on every array so it adds no error at any level, and
   `words()`, `sentences()` and `paragraphs()` typed as a string when asked for text, and
   `catchPhrase()` and `bs()`, which work under the default locale
+- a rating made by a guest before registering, held for a new member awaiting approval and shown
+  with them in the approval queue: `PreRegRatingFactory`, and `guests` on the `Resource` seeder

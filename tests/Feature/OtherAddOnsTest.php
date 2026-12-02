@@ -6,6 +6,7 @@ use Hampel\Seeder\Context;
 use Hampel\Seeder\Factory\AlbumFactory;
 use Hampel\Seeder\Factory\MediaCategoryFactory;
 use Hampel\Seeder\Factory\MediaFactory;
+use Hampel\Seeder\Factory\PreRegRatingFactory;
 use Hampel\Seeder\Factory\ResourceCategoryFactory;
 use Hampel\Seeder\Factory\ResourceFactory;
 use Hampel\Seeder\Factory\ResourceRatingFactory;
@@ -51,7 +52,7 @@ class OtherAddOnsTest extends TestCase
 		$this->expectExceptionMessage("need the {$addOn} add-on, which is not installed and active on this forum");
 
 		// attributes given, so that nothing has to be created before the factory is asked
-		$factory::new()->make(['user_id' => 1, 'resource_category_id' => 1, 'category_id' => 1, 'album_id' => 0, 'resource_id' => 1]);
+		$factory::new()->make(['user_id' => 1, 'resource_category_id' => 1, 'category_id' => 1, 'album_id' => 0, 'resource_id' => 1, 'content_id' => 1]);
 	}
 
 	public static function factories(): array
@@ -60,6 +61,7 @@ class OtherAddOnsTest extends TestCase
 			'resource category' => [ResourceCategoryFactory::class, 'XFRM'],
 			'resource' => [ResourceFactory::class, 'XFRM'],
 			'resource rating' => [ResourceRatingFactory::class, 'XFRM'],
+			'rating before registering' => [PreRegRatingFactory::class, 'XFRM'],
 			'media category' => [MediaCategoryFactory::class, 'XFMG'],
 			'album' => [AlbumFactory::class, 'XFMG'],
 			'media item' => [MediaFactory::class, 'XFMG'],

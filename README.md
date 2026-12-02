@@ -101,7 +101,7 @@ ignored and exits 1.
 | `ProfilePost` *(since 1.0.0b9)* | profile posts between members, status updates, and comments on both | `posts` (8; each by one member on another's profile), `statuses` (3; each a member's post on their own profile), `comments` (2; the most on each), `members` (4; created for them to be between) |
 | `UserField` | custom user fields of each kind, and members with values in them | `fields` (4; with 0 the forum's own are used), `members` (20), `filled` (80; the percentage of fields each member has a value in) |
 | `UserUpgrade` | user upgrades, members holding one, and upgrades that have run out | `upgrades` (2; with 0 the forum's own are used), `active` (5), `expired` (5), `members` (10), `hooks` (0; see *User upgrades*), `purchasable` *(since 1.0.0b7)* (0; how many of the upgrades made are offered for sale, though none can be bought) |
-| `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `featured` (0; how many of the resources are featured), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
+| `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `guests` *(since 1.0.0b16)* (0; ratings made by a guest before registering, for each resource, each by a new member awaiting approval), `featured` (0; how many of the resources are featured), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
 | `Media` | Media Gallery items: in a category, in an album, and where a guest cannot view them | `media` (6; in categories), `categories` (1), `category` (an existing media category's id), `albums` (1; each with two or three items), `hidden` (1; items in a private album), `authors` (3), `comments` *(since 1.0.0b2)* (0; how many comments each item in a category gets) |
 | `Warning` | warning definitions, and warnings given to members | `warnings` (10), `definitions` (0 — how many to create; with 0 the forum's own are used), `members` (5) |
 | `ApiKey` | API keys of each kind, with a new member for each member key | `user_keys` (2), `guest_keys` (1), `super_keys` (0), `inactive` (1; one more member key, switched off and limited to two read scopes) |
@@ -541,6 +541,7 @@ a forum that lacks the add-on says so and creates nothing.
 ResourceFactory::new()->for($category)->recycle($authors)->count(6)->create();
 ResourceFactory::new()->featured()->create();
 ResourceRatingFactory::new()->for($resource)->recycle($members)->count(3)->create();
+PreRegRatingFactory::new()->for($resource)->create();      // in the approval queue
 
 MediaFactory::new()->recycle($authors)->count(6)->create();     // in a media category
 MediaFactory::new()->inAlbum($album)->create();
@@ -552,6 +553,7 @@ MediaFactory::new()->hidden()->create();                        // a guest canno
 | `ResourceCategoryFactory` | a resource category, with no discussion forum | `withDiscussionForum($forum)` *(since 1.0.0b2)* |
 | `ResourceFactory` | a resource with its description and first version; visible, and with no file | `moderated()`, `featured()` |
 | `ResourceRatingFactory` | a member's rating of a resource, with a written review | `for($resource)`, `withoutReview()`, `rating($stars)`, `anonymous()` |
+| `PreRegRatingFactory` *(since 1.0.0b16)* | a rating made by a guest before registering, held for a new member awaiting approval | `for($resource)`, `for($member)`, `guest()`, `withoutReview()`, `rating($stars)`, `anonymous()` |
 | `MediaCategoryFactory` | a gallery category that holds media items | `forAlbums()` |
 | `AlbumFactory` | a member's album that anyone may view | `private()`, `membersOnly()`, `in($category)` |
 | `MediaFactory` | a media item: a real PNG, with the thumbnail the gallery makes of it | `inAlbum($album)`, `hidden()` |
@@ -563,6 +565,16 @@ is left, a new member is made. The resource's rating, its rating count and its r
 move, and a review is in the news feed. It is written through the entity, since the Resource
 Manager's rating service alerts the author. `featured()` writes XenForo's featured content record
 through its entity for the same kind of reason: the service writes the moderator log.
+
+**A rating made before registering, since 1.0.0b16, is not a rating yet.** When a guest rates a
+resource, XenForo keeps what they gave and asks them to register; the rating is made only once
+the new member can make it. `PreRegRatingFactory` writes what XenForo keeps, for a new member
+awaiting approval, so the approval queue shows the member with the rating beside them. `for()`
+takes the resource, the member, or both, and `guest()` is a guest who has not registered.
+**Approving that member makes the rating**, through the Resource Manager's service, which alerts
+the resource's author and the member: that is the forum acting on the approval, not Seeder.
+XenForo keeps one of these for each member, and deletes them after 21 days whether or not the
+batch is cleaned.
 
 **A media item is a real upload.** A 480 by 270 PNG goes through the gallery's own attachment
 handler, so the item has an attachment, a file and a thumbnail, and its full image is served. All
