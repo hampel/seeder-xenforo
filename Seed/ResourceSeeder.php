@@ -19,7 +19,8 @@ use Hampel\Seeder\Factory\UserFactory;
  *     reviews      how many ratings with a written review each resource gets (0)
  *     ratings      how many ratings with nothing written each resource gets as well (0)
  *     guests       how many ratings each resource gets from a guest before registering, each
- *                  now a new member awaiting approval (0)
+ *                  now a new member awaiting approval (0); see notices() for when approving
+ *                  one makes nothing
  *     featured     how many of the resources are featured (0)
  *     discussions  1 for each resource to have a discussion thread, in a forum made for them (0)
  *     forum        the node id of an existing forum for those threads, instead of a new one
@@ -94,6 +95,18 @@ class ResourceSeeder extends AbstractSeeder
 
 			PreRegRatingFactory::new()->for($resource)->count($this->count('guests', 0))->create();
 		}
+	}
+
+	public function notices(): array
+	{
+		if (!$this->count('guests', 0) || !empty(\XF::options()->preRegAction['enabled']))
+		{
+			return [];
+		}
+
+		return ['guests: this forum does not let guests act before registering (the "preRegAction" option is off, as it is '
+			. 'when XenForo is installed). The held ratings are made and shown in the approval queue, but approving a member '
+			. 'deletes their rating and makes nothing. Turn the option on for approving to complete them.'];
 	}
 
 	/**

@@ -89,7 +89,10 @@ First release.
   `words()`, `sentences()` and `paragraphs()` typed as a string when asked for text, and
   `catchPhrase()` and `bs()`, which work under the default locale
 - a rating made by a guest before registering, held for a new member awaiting approval and shown
-  with them in the approval queue: `PreRegRatingFactory`, and `guests` on the `Resource` seeder
+  with them in the approval queue: `PreRegRatingFactory`, and `guests` on the `Resource` seeder,
+  which says so when the forum's `preRegAction` option is off and approving would make nothing
+- cleaning a resource also removes ratings Seeder did not make, such as one completed by
+  approving a member, which the Resource Manager would leave behind when the resource goes
 - comments on a Media Gallery album: `MediaCommentFactory::onAlbum()`, and `album_comments` on the
   `Media` seeder
 - solutions to questions and votes on suggestions and answers: `PostFactory::solution()`,

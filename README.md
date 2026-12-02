@@ -599,6 +599,15 @@ the resource's author and the member: that is the forum acting on the approval, 
 XenForo keeps one of these for each member, and deletes them after 21 days whether or not the
 batch is cleaned.
 
+**Only where the forum lets guests act before registering.** That is the `preRegAction` option,
+and it is off when XenForo is installed. With it off the held rating is still written and shown
+in the approval queue, but approving the member deletes it and makes nothing. `guests` on the
+`Resource` seeder says so before it starts.
+
+**Cleaning a resource removes every rating of it, since 1.0.0b17**, including one Seeder did not
+make, such as one completed by approving a member. The Resource Manager would otherwise leave
+them: it deletes a resource's ratings by matching them against the wrong column.
+
 **A media item is a real upload.** A 480 by 270 PNG goes through the gallery's own attachment
 handler, so the item has an attachment, a file and a thumbnail, and its full image is served. All
 are removed with the batch.

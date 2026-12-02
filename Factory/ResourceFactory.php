@@ -83,6 +83,16 @@ class ResourceFactory extends AbstractFactory
 			static::silence($entity->Discussion);
 		}
 
+		// The Resource Manager deletes a resource's ratings by matching their ids against
+		// resource_version_id, so a rating Seeder did not record - one XenForo made when a member
+		// with a rating held before registering was approved, or one added by hand - would outlive
+		// the resource. Seeder's own are recorded and removed before it.
+		$ratings = \XF::finder('XFRM:ResourceRating')->where('resource_id', $entity->resource_id)->fetch();
+		foreach ($ratings AS $rating)
+		{
+			ResourceRatingFactory::remove($rating);
+		}
+
 		parent::remove($entity);
 	}
 

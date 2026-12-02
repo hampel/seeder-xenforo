@@ -274,6 +274,9 @@ reply given one as its author is refused, `silent(n)` leaves out whoever is alre
 conversation to one silent recipient cannot be answered, the starter cannot be silent, and the
 seeder's `silent` sends that many conversations to a new member each.
 
+For the `Resource` seeder's notice: `guests` with the forum's `preRegAction` option off says
+approving makes nothing; with it on, or without `guests`, nothing is said.
+
 For profile posts: one member's post on another's profile carries both, is visible, within the
 length limit and in the news feed, with its webhook off and nobody alerted, mailed or with an
 address logged; comments by other members and the owner count on the profile post, with its first

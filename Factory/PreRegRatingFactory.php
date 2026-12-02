@@ -15,7 +15,9 @@ use XF\Mvc\Entity\Entity;
  *
  * **Approving the member completes the rating**: XenForo then rates the resource through the
  * Resource Manager's service, which alerts the resource's author and the new member. That is the
- * forum acting, not Seeder - nothing is completed or sent by seeding.
+ * forum acting, not Seeder - nothing is completed or sent by seeding. **Only where the forum's
+ * `preRegAction` option is on**, though, and it is off when XenForo is installed: with it off,
+ * approving deletes the held rating and makes nothing. The row is written either way.
  *
  * **XenForo keeps one for each member**, so a second for the same member is refused. **And it
  * prunes them at 21 days**: one dated before that goes at the next daily clean-up, whether or
