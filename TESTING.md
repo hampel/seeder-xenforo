@@ -504,7 +504,7 @@ asserts that creating a member leaves the table as it was.
 ## Needs a human
 
 - **After building a release, unzip it and confirm `vendor/fakerphp/` is inside** and that
-  `CLAUDE.md`, `TESTING.md` and `PROPOSAL-seeder.md` are not.
+  `CLAUDE.md` and `TESTING.md` are not.
 - **A disposable forum, before a release.** Install the built zip on a fresh XenForo with
   development off, switch seeding on, and run in order: `seeder:validate`, `seeder:run`, an
   uninstall (refused), `seeder:clean`, an uninstall (succeeds, and the record table is gone). Run

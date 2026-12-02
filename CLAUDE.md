@@ -12,11 +12,11 @@ Where the install has an `AGENTS.md` at its root, read it first — it carries t
 the `_output`/`_data` boundary, the `cmd.php` command signatures and the per-add-on git layout.
 This file covers only what is specific to this add-on.
 
-## Read `PROPOSAL-seeder.md` before building anything
+## The design
 
-It is the design: seeders, factories and Faker in the shape of Laravel's seeding, on top of a
-record of everything created so that a run can be removed again. It carries the build sequence,
-what was verified against XenForo's source, and what was not. Update it when a decision changes.
+Seeders, factories and Faker in the shape of Laravel's seeding, on top of a record of everything
+created so that a run can be removed again. The README is the reference for what each does; this
+file holds the rules that keep it safe.
 
 ## Two halves, and the first must not know about the second
 
