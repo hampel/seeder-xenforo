@@ -617,7 +617,11 @@ asserts that creating a member leaves the table as it was.
   cleaned with every count back. On 2026-12-03 from the 1.0.0b16 zip on both disposable forums:
   two solved questions and every suggestion's votes adding up, none by its author; on 2.3.13 the
   question page 200 on `thread_view_type_question` with its solution, and the suggestion page with
-  its score of 1 matching the thread's. Not yet done: a vote on an answer seen on a page.
+  its score of 1 matching the thread's. On 2026-12-03 on the development forum, from a script
+  recording into a named batch: three votes on one answer and a downvote on another, the question
+  page 200 on `thread_view_type_question` as a guest, each answer showing its stored score, 3 and
+  -1; cleaned with every count back. A script does not run the jobs a save queues, as `seeder:run`
+  does: the new forum refused a guest until its manual permission rebuild was run.
 - **Comments on an album**, which the suite cannot reach either. Seed `Media` with
   `album_comments=3` as a named batch and read back the album's comment count, last comment date,
   id and name, each comment dated after the album and in order, and a news feed row dated as each
@@ -649,7 +653,15 @@ asserts that creating a member leaves the table as it was.
   cleaned to the counts. The same day `Hampel/HideResourceRatings` compared the approval queue
   page, from both zips on 2.3.13 / PHP 8.3 with an administrator signed in and `guests=2`: eight
   *Pre-registration action* entries, the stars hidden with that add-on on and shown with it off,
-  no alert or mail. Not yet done: approving the member.
+  no alert or mail. **Approving the member**, on 2026-12-03 in a 2.3.13 / PHP 8.3 sandbox from
+  the 1.0.0b16 zip, through the approval queue's own handler as an administrator: **with XenForo's
+  default `preRegAction` option, which is off, approving deletes the held rating and makes
+  nothing** - no rating and no alert. With it on, each became a visible five-star review dated at
+  the approval, the resource's counts moved, and the author and the new member were each alerted.
+  **Cleaning that batch then left both ratings and their news feed rows**: Resource Manager 2.3.13
+  deletes a resource's ratings by matching their ids against `resource_version_id`, so a rating
+  Seeder did not record survives its resource. Seeder's own ratings are recorded and removed one
+  by one, so they are not affected.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed
