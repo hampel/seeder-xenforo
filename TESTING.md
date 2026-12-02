@@ -606,9 +606,11 @@ asserts that creating a member leaves the table as it was.
   as XenForo's *Pre-registration action* with the review; no stars there, because
   `Hampel/HideResourceRatings` comments that macro out of the template, and the stock template
   takes its stars from the stored rating; no alert, mail or server error; cleaned to the counts
-  before. Not yet done: the stars on a forum without that add-on, the page in a browser,
-  `guest()`, `for($member)` and the refusal of a second action for one member, approving the
-  member, or any of it from a zip.
+  before. The same day, in a script inside a transaction rolled back after: `guest()` with no
+  member and a 16-character key, `for($member)` using that member and dated before they
+  registered, `anonymous()` stored, a second action for the same member refused, six stars
+  refused. Not yet done: the stars on a forum without that add-on, the page in a browser,
+  approving the member, or any of it from a zip.
 - **"No alert after seeding" holds for the seed, not for the forum afterwards.** XenForo's
   trophy cron alerts a member who reaches a trophy, and a seeded member's first post can do that
   once the job queue has run. That alert is XenForo's, goes to the seeded member and is removed
