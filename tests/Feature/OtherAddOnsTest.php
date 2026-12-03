@@ -87,8 +87,8 @@ class OtherAddOnsTest extends TestCase
 	#[DataProvider('seeders')]
 	public function test_a_seeder_for_an_add_on_the_forum_lacks_refuses_before_creating_anything(string $seeder, string $addOn)
 	{
+		$this->fakesErrors();
 		$users = (int) $this->app()->db()->fetchOne('SELECT COUNT(*) FROM xf_user');
-		$errors = (int) $this->app()->db()->fetchOne('SELECT COUNT(*) FROM xf_error_log');
 
 		$tester = new CommandTester(new Run());
 		$code = $tester->execute(['seeder' => $seeder, '--batch' => 'test-other-' . strtolower($seeder)], ['capture_stderr_separately' => true]);
@@ -96,7 +96,7 @@ class OtherAddOnsTest extends TestCase
 		$this->assertSame(1, $code);
 		$this->assertStringContainsString("({$addOn}), which is not installed and active on this forum", $tester->getErrorOutput());
 		$this->assertSame($users, (int) $this->app()->db()->fetchOne('SELECT COUNT(*) FROM xf_user'));
-		$this->assertSame($errors, (int) $this->app()->db()->fetchOne('SELECT COUNT(*) FROM xf_error_log'), 'a refusal is not a server error');
+		$this->assertNoErrorsLogged(); // a refusal is not a server error
 		$this->assertDatabaseCount('xf_hampel_seeder_record', 0, ['batch' => 'test-other-' . strtolower($seeder)]);
 	}
 

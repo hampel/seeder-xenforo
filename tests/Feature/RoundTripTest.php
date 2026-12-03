@@ -26,6 +26,7 @@ class RoundTripTest extends TestCase
 		$this->useTemporaryCodeCache();
 		$this->fakesMail();
 		$this->fakesJobs();
+		$this->fakesErrors();
 	}
 
 	public function test_a_seeded_forum_is_made_removed_and_leaves_no_table_changed()
@@ -48,6 +49,7 @@ class RoundTripTest extends TestCase
 		$this->assertDatabaseCount(TableRecorder::TABLE, 0, ['batch' => $result['batch']]);
 		$this->assertSame($previous, Context::current(), 'the run put back the context it replaced');
 		$this->assertNoMailSent();
+		$this->assertNoErrorsLogged();
 	}
 
 	/**

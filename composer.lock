@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "102ca8ae50b74c60fae6482810efcae5",
+    "content-hash": "e1d4d4aa7422aad11065ca6068f57d95",
     "packages": [
         {
             "name": "fakerphp/faker",
@@ -130,16 +130,16 @@
         },
         {
             "name": "hampel/xenforo-test-framework",
-            "version": "5.45.4",
+            "version": "5.46.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-test-framework.git",
-                "reference": "977275a908953fec1e6657dfeafe7507eba2d100"
+                "reference": "d7aad3f37b8de774e67000159dc870f58c8ab5b9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/977275a908953fec1e6657dfeafe7507eba2d100",
-                "reference": "977275a908953fec1e6657dfeafe7507eba2d100",
+                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/d7aad3f37b8de774e67000159dc870f58c8ab5b9",
+                "reference": "d7aad3f37b8de774e67000159dc870f58c8ab5b9",
                 "shasum": ""
             },
             "require": {
@@ -193,8 +193,8 @@
                 "issues": "https://github.com/hampel/xenforo-test-framework/issues",
                 "source": "https://github.com/hampel/xenforo-test-framework"
             },
-            "time": "2026-12-02T03:40:52+00:00",
-            "published-time": "2026-12-02T03:58:59+00:00"
+            "time": "2026-12-03T01:03:26+00:00",
+            "published-time": "2026-12-03T01:08:38+00:00"
         },
         {
             "name": "mockery/mockery",
