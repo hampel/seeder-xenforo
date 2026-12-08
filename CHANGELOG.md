@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## 1.1.0 (unreleased)
+
+- Media Gallery and Resource Manager categories inside other categories:
+  `MediaCategoryFactory::in()` and `container()`, and `ResourceCategoryFactory::in()`. A parent
+  made in the same run is placed in the tree before its children are saved
+- category permissions: `UserGroupFactory::grantingOn()` takes a media or resource category as
+  well as a node, and `permitting()` on either category factory sets what any user group may do
+  in the category, guests included
+- the `MediaTree` seeder: a gallery category tree as large as asked, with a very wide parent,
+  container or media parents, titles for testing search, and categories some groups and guests
+  cannot view or add to
+- `parent` and `hidden` on the `Resource` seeder
+- cleaning a large category tree takes seconds rather than minutes: XenForo's rebuild of the tree
+  now runs once after a run of category removals, not after each
+
 ## 1.0.0 (2026-12-03)
 
 First release.

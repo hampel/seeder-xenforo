@@ -46,7 +46,7 @@ use XF\Repository\TagRepository;
  *     permission_groups  how many user groups to make, each denying its members other members'
  *               threads in one of the forums, by turns; the authors are spread across them, so
  *               there are as many permission combinations as groups, up to the number of authors.
- *               Deleting a group at clean-up empties the forum's cached CSS (0)
+ *               Making a group and deleting it at clean-up each empty the forum's cached CSS (0)
  *
  * A seeder that calls this one may pass `author_pool` and `forum_pool`, collections of existing
  * members and forum nodes, in place of authors and forum.

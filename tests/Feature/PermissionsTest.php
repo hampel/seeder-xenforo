@@ -260,8 +260,17 @@ class PermissionsTest extends TestCase
 			}
 		}
 
-		$this->expectExceptionMessage('a saved forum or other node');
+		$this->expectExceptionMessage('on a saved forum, other node or category');
 		UserGroupFactory::new()->grantingOn($this->app()->em()->create('XF:Node'), ['forum' => ['viewOthers' => 'deny']]);
+	}
+
+	public function test_content_with_no_permissions_of_its_own_is_refused()
+	{
+		$this->recordInto('test-content-refused');
+		$member = UserFactory::new()->create();
+
+		$this->expectExceptionMessage('A XF:User has no permissions of its own');
+		UserGroupFactory::new()->grantingOn($member, ['forum' => ['viewOthers' => 'deny']]);
 	}
 
 	public function test_members_of_groups_with_different_node_permissions_are_in_different_combinations()

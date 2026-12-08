@@ -1,15 +1,20 @@
 <?php namespace Hampel\Seeder\Factory;
 
+use Hampel\Seeder\Factory\Concerns\BuildsCategories;
 use Hampel\Seeder\Factory\Concerns\NeedsAddOn;
 use XF\Mvc\Entity\Entity;
 
 /**
  * A category in XenForo Resource Manager. It has no discussion forum, so a resource posted in it
- * starts no thread, unless withDiscussionForum() gives it one.
+ * starts no thread, unless withDiscussionForum() gives it one. in() puts it inside another, and
+ * permitting() sets what a user group may do in it; those settings go with it when it is removed.
  */
 class ResourceCategoryFactory extends AbstractFactory
 {
+	use BuildsCategories;
 	use NeedsAddOn;
+
+	private const NEEDS = ['XFRM', 'Resource categories'];
 
 	protected $entity = 'XFRM:Category';
 
@@ -43,12 +48,5 @@ class ResourceCategoryFactory extends AbstractFactory
 	{
 		return ['title' => $entity->title, 'parent_category_id' => $entity->parent_category_id]
 			+ ($entity->thread_node_id ? ['thread_node_id' => $entity->thread_node_id] : []);
-	}
-
-	protected function newEntity(array $attributes): Entity
-	{
-		self::needs('XFRM', 'Resource categories');
-
-		return parent::newEntity($attributes);
 	}
 }

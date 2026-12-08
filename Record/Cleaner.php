@@ -20,6 +20,9 @@ class Cleaner
 	/** how many times one removal is tried when it is the loser of a deadlock */
 	protected const ATTEMPTS = 3;
 
+	/** @var string|null the factory whose removals have put off work not yet finished */
+	private $unsettled;
+
 	/**
 	 * @return array ['removed' => [shortName => int], 'missing' => [shortName => int],
 	 *                'failed' => [['entity' => string, 'id' => string, 'error' => string], ...]]
@@ -74,6 +77,10 @@ class Cleaner
 					$this->cleanBulk($bulk, $result);
 					$bulk = [];
 				}
+				if ($this->unsettled !== null && $this->unsettled !== $record['factory'])
+				{
+					$this->settle();
+				}
 				$this->cleanRecord($record, $result);
 			}
 
@@ -84,6 +91,7 @@ class Cleaner
 		}
 		while ($records);
 
+		$this->settle();
 		$jobs->finish();
 
 		return $result;
@@ -101,6 +109,8 @@ class Cleaner
 	 */
 	protected function cleanBulk(array $records, array &$result): void
 	{
+		$this->settle();
+
 		$entity = $records[0]['entity'];
 		$factory = $records[0]['factory'];
 		$db = \XF::db();
@@ -157,6 +167,18 @@ class Cleaner
 			|| ($e instanceof \XF\Db\Exception && strpos($e->getMessage(), '[1205]') !== false);
 	}
 
+	/**
+	 * Finish what the removals since the last one finished have put off, if anything.
+	 */
+	protected function settle(): void
+	{
+		if ($this->unsettled !== null)
+		{
+			$this->unsettled = null;
+			\XF::triggerRunOnce();
+		}
+	}
+
 	protected function cleanRecord(array $record, array &$result, int $attempt = 1): void
 	{
 		$shortName = $record['entity'];
@@ -188,10 +210,19 @@ class Cleaner
 			// Some add-ons put off part of a delete until the request ends - the gallery's recount
 			// of its owner's quota, for one. In a clean, the owner is gone by then. So each
 			// removal is finished as its own request would have finished it - after the commit,
-			// because XenForo answers a failure in one of these by rolling everything back.
+			// because XenForo answers a failure in one of these by rolling everything back - unless
+			// its factory says a run of its removals may be finished together.
 			if ($entity)
 			{
-				\XF::triggerRunOnce();
+				$factory = $record['factory'];
+				if ($factory && is_subclass_of($factory, AbstractFactory::class) && $factory::settlesTogether())
+				{
+					$this->unsettled = $factory;
+				}
+				else
+				{
+					\XF::triggerRunOnce();
+				}
 			}
 		}
 		catch (\Throwable $e)

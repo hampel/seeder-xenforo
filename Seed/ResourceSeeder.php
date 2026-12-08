@@ -6,6 +6,7 @@ use Hampel\Seeder\Factory\ResourceCategoryFactory;
 use Hampel\Seeder\Factory\ResourceFactory;
 use Hampel\Seeder\Factory\ResourceRatingFactory;
 use Hampel\Seeder\Factory\UserFactory;
+use XF\Entity\User;
 
 /**
  * Resources in XenForo Resource Manager, which has to be installed.
@@ -15,6 +16,9 @@ use Hampel\Seeder\Factory\UserFactory;
  *     resources    how many (6)
  *     categories   how many categories to create for them (1)
  *     category     an existing resource category's id, to use it instead of creating any
+ *     parent       1 for the categories to be made inside a new category of their own (0)
+ *     hidden       1 for guests not to be able to view the categories made, or their parent
+ *                  and everything in it (0)
  *     authors      how many members to create as their authors (3)
  *     reviews      how many ratings with a written review each resource gets (0)
  *     ratings      how many ratings with nothing written each resource gets as well (0)
@@ -58,6 +62,17 @@ class ResourceSeeder extends AbstractSeeder
 			if ($this->count('discussions', 0) || $this->param('forum') !== null)
 			{
 				$factory = $factory->withDiscussionForum($this->forum());
+			}
+
+			$hidden = $this->count('hidden', 0) ? [User::GROUP_GUEST, ['resource' => ['view' => 'reset']]] : null;
+			if ($this->count('parent', 0))
+			{
+				$parent = ResourceCategoryFactory::new();
+				$factory = $factory->in(($hidden ? $parent->permitting(...$hidden) : $parent)->create());
+			}
+			else if ($hidden)
+			{
+				$factory = $factory->permitting(...$hidden);
 			}
 			$categories = $factory->create();
 		}

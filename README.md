@@ -104,8 +104,9 @@ ignored and exits 1.
 | `ProfilePost` *(since 1.0.0b9)* | profile posts between members, status updates, and comments on both | `posts` (8; each by one member on another's profile), `statuses` (3; each a member's post on their own profile), `comments` (2; the most on each), `members` (4; created for them to be between) |
 | `UserField` | custom user fields of each kind, and members with values in them | `fields` (4; with 0 the forum's own are used), `members` (20), `filled` (80; the percentage of fields each member has a value in) |
 | `UserUpgrade` | user upgrades, members holding one, and upgrades that have run out | `upgrades` (2; with 0 the forum's own are used), `active` (5), `expired` (5), `members` (10), `hooks` (0; see *User upgrades*), `purchasable` *(since 1.0.0b7)* (0; how many of the upgrades made are offered for sale, though none can be bought) |
-| `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `guests` *(since 1.0.0b16)* (0; ratings made by a guest before registering, for each resource, each by a new member awaiting approval), `featured` (0; how many of the resources are featured), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
+| `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `parent` *(since 1.1.0)* (0; 1 makes the categories inside a new category of their own), `hidden` *(since 1.1.0)* (0; 1 hides the categories, or that parent and everything in it, from guests), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `guests` *(since 1.0.0b16)* (0; ratings made by a guest before registering, for each resource, each by a new member awaiting approval), `featured` (0; how many of the resources are featured), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
 | `Media` | Media Gallery items: in a category, in an album, and where a guest cannot view them | `media` (6; in categories), `categories` (1), `category` (an existing media category's id), `albums` (1; each with two or three items), `hidden` (1; items in a private album), `authors` (3), `comments` *(since 1.0.0b2)* (0; how many comments each item in a category gets), `album_comments` *(since 1.0.0b16)* (0; how many comments each album anyone may view gets) |
+| `MediaTree` *(since 1.1.0)* | a Media Gallery category tree three levels deep, as large as asked, with category permissions | `top` (3), `parents` (6; spread evenly under them), `leaves` (24; categories for media items, spread at random under the parents), `wide` (0; leaves under one more parent of their own), `parent_type` (`container`; or `media`, a category for media items that holds none, or `mixed`), `stocked` (3; leaves given media items), `media` (2; items in each), `authors` (3), `denied` (1; parents a new user group may not view), `upload_only` (1; leaves only a new user group may add to), `guests` (1; 1 hides the last top-level category, and everything in it, from guests), `members` (2; in each new user group) |
 | `Warning` | warning definitions, and warnings given to members | `warnings` (10), `definitions` (0 — how many to create; with 0 the forum's own are used), `members` (5) |
 | `ApiKey` | API keys of each kind, with a new member for each member key | `user_keys` (2), `guest_keys` (1), `super_keys` (0), `inactive` (1; one more member key, switched off and limited to two read scopes) |
 | `Widget` *(since 1.0.0b2)* | widgets with a title, in one widget position: forum statistics, members online and new posts by turns | `widgets` (3), `position` (`forum_list_sidebar`; the widget position they are shown in), `html` (0; how many more are HTML widgets with a sentence of text; see *Widgets*) |
@@ -202,8 +203,14 @@ every one of them is in a group - which is what a check on who receives or sees 
 Through `Thread` alone, only the authors it makes are. Others' threads rather than the forum, so an
 author is never denied a forum they posted in.
 
-- **Cleaning a group marks every style as changed and empties the forum's cached CSS.** XenForo
-  does that whenever a user group is deleted. Groups are therefore left out of the `Sample` seeder.
+**Since 1.1.0, `grantingOn()` takes a Media Gallery or Resource Manager category as well**, for the
+category's own permissions: the `xfmg` group for a media category, the `resource` group for a
+resource category. To set what a group the forum already has may do in a seeded category, guests
+for one, use the category factory's `permitting()` - see *Resources and media*.
+
+- **Making or cleaning a group marks every style as changed and empties the forum's cached CSS.**
+  XenForo does that whenever a user group is saved new or deleted, at the end of the request.
+  Groups are therefore left out of the `Sample` seeder.
 - **XenForo then removes every permission combination no member has any more**, the forum's own
   as well as the run's. That is its own clean-up and runs whenever a group is deleted.
 
@@ -576,11 +583,11 @@ MediaFactory::new()->hidden()->create();                        // a guest canno
 
 | factory | creates | states |
 |---|---|---|
-| `ResourceCategoryFactory` | a resource category, with no discussion forum | `withDiscussionForum($forum)` *(since 1.0.0b2)* |
+| `ResourceCategoryFactory` | a resource category, with no discussion forum | `withDiscussionForum($forum)` *(since 1.0.0b2)*, `in($category)` and `permitting($group, [...])` *(since 1.1.0)* |
 | `ResourceFactory` | a resource with its description and first version; visible, and with no file | `moderated()`, `featured()` |
 | `ResourceRatingFactory` | a member's rating of a resource, with a written review | `for($resource)`, `withoutReview()`, `rating($stars)`, `anonymous()` |
 | `PreRegRatingFactory` *(since 1.0.0b16)* | a rating made by a guest before registering, held for a new member awaiting approval | `for($resource)`, `for($member)`, `guest()`, `withoutReview()`, `rating($stars)`, `anonymous()` |
-| `MediaCategoryFactory` | a gallery category that holds media items | `forAlbums()` |
+| `MediaCategoryFactory` | a gallery category that holds media items | `forAlbums()`, `container()`, `in($category)` and `permitting($group, [...])` *(since 1.1.0)* |
 | `AlbumFactory` | a member's album that anyone may view | `private()`, `membersOnly()`, `in($category)` |
 | `MediaFactory` | a media item: a real PNG, with the thumbnail the gallery makes of it | `inAlbum($album)`, `hidden()` |
 | `MediaCommentFactory` *(since 1.0.0b2)* | a member's comment on a media item, or on an album | `for($media)`, `onAlbum($album)` *(since 1.0.0b16)*, `moderated()` |
@@ -607,7 +614,7 @@ and it is off when XenForo is installed. With it off the held rating is still wr
 in the approval queue, but approving the member deletes it and makes nothing. `guests` on the
 `Resource` seeder says so before it starts.
 
-**Cleaning a resource removes every rating of it, since 1.0.0b17**, including one Seeder did not
+**Cleaning a resource removes every rating of it, since 1.0.0**, including one Seeder did not
 make, such as one completed by approving a member. The Resource Manager would otherwise leave
 them: it deletes a resource's ratings by matching them against the wrong column.
 
@@ -617,7 +624,8 @@ are removed with the batch.
 
 **`hidden()` puts the item in a new album only its owner can view.** A run's JSON gives each item's
 `category_id`, `album_id` and `album_view_privacy`, each album's `view_privacy`, and each category.
-Who can view an item in a category is the forum's permissions, which Seeder does not set.
+Who can view an item in a category is the forum's permissions, which Seeder sets only where asked:
+see *Categories in categories*.
 
 **Nobody is told.** Resources go through Resource Manager's creator and albums through the
 gallery's, with notifications never sent; a media item and a comment are saved through their
@@ -636,6 +644,36 @@ ResourceFactory::new()->for($category)->count(3)->create();
 
 The thread is made by `ThreadFactory` and not by the Resource Manager, which would date it now
 and queue a webhook. One difference follows: the resource's author does not watch the thread.
+
+**Categories in categories, since 1.1.0.** `in($parent)` puts a media or resource category inside
+another of its kind, and `container()` makes a media category that holds only categories. A run
+can make a parent and its children one after the other: XenForo works out where a category sits
+in the tree at the end of the request, so Seeder places a parent that has no place yet before
+saving a child in it. That rebuilds the whole tree, so it is done once a level rather than once
+a category.
+
+```php
+$region = MediaCategoryFactory::new()->container()->create();
+$park = MediaCategoryFactory::new()->in($region)->create();
+
+MediaCategoryFactory::new()->in($region)
+    ->permitting(\XF\Entity\User::GROUP_GUEST, ['xfmg' => ['view' => 'reset']])   // from guests
+    ->create();
+```
+
+**`permitting($group, [...])` sets what one user group may do in the category**, as the control
+panel's category permissions do: `'content_allow'`, `'reset'` or `'deny'` for a flag, a number
+for a limit. The group may be a seeded one or one the forum already had, given as the group or its
+id. A category inside inherits it. The settings are XenForo's own rows for that category, so they
+go when it is removed.
+
+**The `MediaTree` seeder makes a gallery for testing navigation and search at scale.** Its titles
+are places, many sharing a word - "Zoo", "Park", "Safari" - and one leaf in forty repeats an earlier
+title, so the same title turns up under different parents. Some are in letters MySQL's general
+collation does not fold (ø, æ, œ, ł, đ, ð, þ, ß), some have accents it does, and a few are Cyrillic
+or Greek. Its denied and upload-only categories need new user groups, with the CSS cost of cleaning
+them described under *Members*. Measured on 2026-12-08 on XenForo 2.3.14 with Media Gallery 2.3.14:
+3,347 categories, with a parent of 900, in 28 seconds, and cleaned in 10.
 
 **Comments, since 1.0.0b2.** `MediaCommentFactory::new()->for($media)->recycle($members)` makes
 a visible comment by one of those members. It counts towards the item's comments and its

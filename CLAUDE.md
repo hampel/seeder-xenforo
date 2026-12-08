@@ -72,12 +72,15 @@ User upgrades are the model: `withHooks()` and `hooks=1`. Registration follows i
 registration service's save.
 
 **Anything new the add-on learns to create goes into `Seed\SampleSeeder`**, which is what
-`seeder:validate` seeds and removes.
+`seeder:validate` seeds and removes. **The sample only calls seeders, never a factory itself**:
+`OtherAddOnsTest` runs it with `call()` stood in for and no transaction, so anything it made
+directly would stay on the forum unrecorded. On 2026-12-08 a nested resource category pair made
+that way was left by the suite; the test now fails if the sample makes anything.
 
 **An HTML widget stays out of `SampleSeeder`.** Saving its template marks every style as changed
 and empties the cached CSS, which validating a forum must not do. The other widgets are in.
-**So do user groups, and members given permissions**, for the same reason: deleting a user group
-does the same to the styles and the CSS.
+**So do user groups, and members given permissions**, for the same reason: saving a new user group
+or deleting one does the same to the styles and the CSS.
 
 **So do the opt-ins that run other add-ons' hooks** - `registered()` and `withHooks()` - since
 validating a forum must not send anything out of it.
@@ -151,6 +154,18 @@ runs the rebuild after each node is saved and gives the saved entity its place. 
 that overrides `store()` must call it, as `SearchForumFactory` does. Found on 2026-10-17 by an add-on
 that made a category and then the forums in it.
 
+**Media Gallery and Resource Manager categories have the same trap, and `BuildsCategories` handles
+it differently**: it rebuilds only when the parent about to be used has no place yet, so a tree of
+thousands made a level at a time is rebuilt once a level. Rebuilding after every save would be one
+whole-tree rebuild per category. Found on 2026-12-08 by an add-on that had been told
+`state(['parent_category_id' => ...])` would do: it refuses a parent made in the same run.
+
+**Removing them has the cost the other way round.** `Cleaner` finishes each removal's deferred work
+after it, and for a category that is a rebuild of the whole tree: 3,347 categories took six minutes
+to clean on 2026-12-08. A factory whose `settlesTogether()` is true has that work run once after an
+unbroken run of its records instead - ten seconds. Say yes only where the deferred work is the same
+for each removal; the default stays per removal, for the reason in `Cleaner`.
+
 ## Dates on posts are forced in after validation
 
 XenForo's thread creator and replier stamp `time()` during `validate()`, and validation readies the
@@ -223,6 +238,11 @@ early** — after which every later write in the test is permanent:
   reason. Assert that a clean's `failed` list is empty: the cleaner turns a failed removal into a
   list entry and carries on, which in a test means carrying on outside the transaction.
 - **DDL.** `CREATE TABLE` commits. No test here creates or drops a table.
+- **a user group, then anything that runs XenForo's deferred work.** Saving a new group queues a
+  rebuild of its display styles, which empties `xf_css_cache` with `TRUNCATE` - DDL, so it
+  commits. Placing a node or a category runs the queue. Found on 2026-12-08 in a hand-run script,
+  which left its categories and a group on the forum, and confirmed by a probe: a group saved in a
+  transaction, the queue run, the transaction rolled back, the group still there.
 - anything else that calls `rollbackAll()` or `commit()`.
 
 **Every test in a transaction runs with the data registry faked** - `Tests\TestCase::setUp()` does

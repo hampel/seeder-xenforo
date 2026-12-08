@@ -259,7 +259,9 @@ counts across eighteen tables with no alert, mail, watch, IP or moderator log ro
 fails mid-transaction is undone and the rest still happen.
 
 For the cleaner: a removal rolled back from under it keeps its record, and work put off to the end
-of the request runs after each removal is committed.
+of the request runs after each removal is committed - or, for a factory that settles together,
+once after an unbroken run of its records, before the next factory's record is touched or the
+clean ends.
 
 For tags: new ones are made and recorded, existing ones used and left, names tidied, dates taken
 from the thread, and a name the forum would not accept refused. For the cleaner: a removal that
@@ -304,10 +306,11 @@ ends in the future and puts the member in its groups, by either route; one run o
 given, by either route, and leaves no group change and no alert; both seeders clean back to their
 starting counts.
 
-For Resource Manager and Media Gallery: only what happens on a forum without them - each factory
-and seeder says so and creates nothing, a refusal is not logged as a server error, and the sample
-leaves both out. **Creating and removing their content is not covered by the suite**, which loads
-this add-on alone; see *Needs a human*.
+For Resource Manager and Media Gallery: only what happens on a forum without them - each factory and
+seeder says so and creates nothing, a refusal is not logged as a server error, and the sample leaves
+both out and makes nothing itself; a category refuses a parent of another kind, and category
+permissions for a group that does not exist. **Creating and removing their content is not covered by
+the suite**, which loads this add-on alone; see *Needs a human*.
 
 For parameters: one that no seeder asks for exits 1, is named in the JSON and on standard error,
 and leaves what was understood made and recorded; one that only a called seeder asks for is not
@@ -394,7 +397,8 @@ in the registered group and has a permission combination of their own; members g
 permissions share one group and `make()` creates none; cleaning removes members, group and
 entries, and after XenForo's job every permission table is back; the `User` seeder makes the
 members it is asked for and refuses `permitted` without `permissions`. The tests found that only
-deleting a group marks the styles changed, not creating one.
+deleting a group marks the styles changed, not creating one - wrong: they never run the work
+XenForo puts off to the end of the request, and creating one does it there (found 2026-12-08).
 
 For the moderator log: every entry's action is one XenForo has wording for, with each
 parameter that wording names; dated inside the content's life, after its moderator joined and
@@ -447,12 +451,12 @@ sub-forums and puts threads in them. Without the placement every nested node is 
 XenForo's own "Please select a valid parent".
 
 For node permissions: a group's entries on a forum are written as the control panel writes them,
-flags and limits, and none globally; a permission no node can have, a global flag value, an
-unknown permission and an unsaved node are each refused; members of groups with different node
-permissions hold them and are in different combinations, a member in no group keeps the forum's
-own once XenForo's rebuild has run; cleaning removes the entries with the group; the Thread seeder
-puts every author in a group and gives as many combinations as groups, an author still sees their
-own thread, and through `Default` each group is denied a different forum.
+flags and limits, and none globally; a permission no node can have, a global flag value, an unknown
+permission, an unsaved node and content with no permissions of its own are each refused; members of
+groups with different node permissions hold them and are in different combinations, a member in no
+group keeps the forum's own once XenForo's rebuild has run; cleaning removes the entries with the
+group; the Thread seeder puts every author in a group and gives as many combinations as groups, an
+author still sees their own thread, and through `Default` each group is denied a different forum.
 
 For user agents: the robot `robotFor()` names agrees with XenForo's own check on crawlers,
 browsers and a command-line client; crawlers are all robots to the forum, Google's commonest; one
@@ -626,6 +630,20 @@ asserts that creating a member leaves the table as it was.
   page 200 on `thread_view_type_question` as a guest, each answer showing its stored score, 3 and
   -1; cleaned with every count back. A script does not run the jobs a save queues, as `seeder:run`
   does: the new forum refused a guest until its manual permission rebuild was run.
+- **Category trees and category permissions**, which the suite cannot reach either. Run
+  `MediaTree` as a named batch and read back: every category inside its parent by `lft`, `rgt` and
+  depth, the widest parent's children, the titles (how many distinct, the unfolded letters, the
+  scripts), and the permission entries; then, as a guest, a member of each new group and a plain
+  member, count the categories each can view and add media to. Clean, and compare counts and the
+  files under `data/xfmg` with before. First done on 2026-12-08 on the development forum (XenForo
+  and Media Gallery 2.3.14), from the working tree: 427 categories (`wide=100`, `mixed`) and then
+  3,347 (`parents=140`, `leaves=2300`, `wide=900`) with nothing misplaced; the guest lost the
+  hidden category's subtree, the denied group its parent's, and only the uploaders could add to the
+  upload-only leaf; 3,347 made in 28 seconds and cleaned in 10, every count and file back. In a
+  script rolled back after: resource categories three deep with a guest's `view` reset on the
+  middle one, which a guest could not see below; `grantingOn()` with a media category, described
+  as `xfmg_category_permissions`; the three refusals. Not done: any of it from a zip, on 2.3.0, or
+  on a rendered page.
 - **Comments on an album**, which the suite cannot reach either. Seed `Media` with
   `album_comments=3` as a named batch and read back the album's comment count, last comment date,
   id and name, each comment dated after the album and in order, and a news feed row dated as each

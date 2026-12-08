@@ -10,6 +10,7 @@ use Hampel\Testing\Concerns\UsesDatabaseTransactions;
 use Symfony\Component\Console\Helper\HelperSet;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Tester\CommandTester;
+use Tests\Fixtures\SettlingFactory;
 use Tests\TestCase;
 use XF\Mvc\Entity\Entity;
 
@@ -363,6 +364,62 @@ class RecordAndCleanTest extends TestCase
 
 		$this->assertTrue($isValid->invoke($runner, Clean::class));
 		$this->assertTrue($isValid->invoke($runner, ListBatches::class));
+	}
+
+	public static function settling(): array
+	{
+		// [settles together, what the put-off work found each time it ran]
+		return [
+			'together' => [true, [[0, 1]]],
+			'one at a time' => [false, [[1, 1], [0, 1]]],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('settling')]
+	public function test_a_factory_that_settles_together_has_its_put_off_work_run_once_after_its_records(bool $together, array $expected)
+	{
+		$other = $this->question();
+		$first = $this->question();
+		$second = $this->question();
+
+		$recorder = new TableRecorder('test-settle');
+		$recorder->record($other, 'Some\Factory');
+		$recorder->record($first, SettlingFactory::class);
+		$recorder->record($second, SettlingFactory::class);
+
+		SettlingFactory::$together = $together;
+		SettlingFactory::$questions = [$first->captcha_question_id, $second->captcha_question_id];
+		SettlingFactory::$other = $other->captcha_question_id;
+		SettlingFactory::$settled = [];
+
+		$result = (new Cleaner())->clean('test-settle');
+
+		$this->assertSame([], $result['failed']);
+		$this->assertSame(['XF:CaptchaQuestion' => 3], $result['removed']);
+		// once both are gone and before the other factory's record is touched, or after each
+		$this->assertSame($expected, SettlingFactory::$settled);
+	}
+
+	public function test_put_off_work_still_waiting_when_the_batch_runs_out_is_run_before_the_clean_ends()
+	{
+		$first = $this->question();
+		$second = $this->question();
+		$other = $this->question();
+
+		// the settling records are the oldest, so nothing comes after them
+		$recorder = new TableRecorder('test-settle-last');
+		$recorder->record($first, SettlingFactory::class);
+		$recorder->record($second, SettlingFactory::class);
+		$recorder->record($other, 'Some\Factory');
+
+		SettlingFactory::$together = true;
+		SettlingFactory::$questions = [$first->captcha_question_id, $second->captcha_question_id];
+		SettlingFactory::$other = $other->captcha_question_id;
+		SettlingFactory::$settled = [];
+
+		(new Cleaner())->clean('test-settle-last');
+
+		$this->assertSame([[0, 0]], SettlingFactory::$settled);
 	}
 
 	private function question(): Entity

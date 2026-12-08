@@ -76,6 +76,29 @@ class OtherAddOnsTest extends TestCase
 		\Hampel\Seeder\Factory\MediaCommentFactory::new()->onAlbum($this->app()->find('XF:User', 1));
 	}
 
+	public static function categoryFactories(): array
+	{
+		return ['media' => [MediaCategoryFactory::class, 'XFMG:Category'], 'resource' => [ResourceCategoryFactory::class, 'XFRM:Category']];
+	}
+
+	#[DataProvider('categoryFactories')]
+	public function test_a_category_goes_only_inside_a_saved_category_of_its_own_kind(string $factory, string $shortName)
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage("A category goes inside a saved {$shortName} category");
+
+		$factory::new()->in($this->app()->find('XF:User', 1));
+	}
+
+	#[DataProvider('categoryFactories')]
+	public function test_category_permissions_go_only_to_a_saved_user_group(string $factory, string $shortName)
+	{
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Category permissions are given to a saved user group');
+
+		$factory::new()->permitting(999999999, ['xfmg' => ['view' => 'deny']]);
+	}
+
 	public function test_a_comment_on_an_album_needs_the_gallery_too()
 	{
 		$this->expectException(\RuntimeException::class);
@@ -102,11 +125,17 @@ class OtherAddOnsTest extends TestCase
 
 	public static function seeders(): array
 	{
-		return ['resources' => ['Resource', 'XFRM'], 'media' => ['Media', 'XFMG']];
+		return ['resources' => ['Resource', 'XFRM'], 'media' => ['Media', 'XFMG'], 'media tree' => ['MediaTree', 'XFMG']];
 	}
 
 	public function test_the_sample_leaves_both_out_on_a_forum_without_them()
 	{
+		// This test is not in a transaction and its stand-in runs no seeder, so the sample must
+		// make nothing itself: anything it did make here would be left on the forum, unrecorded.
+		$db = $this->app()->db();
+		$tables = ['xf_user', 'xf_node', 'xf_rm_category', 'xf_mg_category', 'xf_user_group'];
+		$before = array_map(fn ($table) => (int) $db->fetchOne("SELECT COUNT(*) FROM {$table}"), $tables);
+
 		$sample = new class([]) extends SampleSeeder
 		{
 			public $called = [];
@@ -128,5 +157,8 @@ class OtherAddOnsTest extends TestCase
 
 		$this->assertContains(\Hampel\Seeder\Seed\ResourceSeeder::class, $sample->called);
 		$this->assertContains(\Hampel\Seeder\Seed\MediaSeeder::class, $sample->called);
+		$this->assertContains(\Hampel\Seeder\Seed\MediaTreeSeeder::class, $sample->called);
+
+		$this->assertSame($before, array_map(fn ($table) => (int) $db->fetchOne("SELECT COUNT(*) FROM {$table}"), $tables), 'the sample made something itself');
 	}
 }

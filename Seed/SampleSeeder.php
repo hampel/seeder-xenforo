@@ -11,11 +11,13 @@
  * updates and comments on them,
  * custom user fields with members' values, user upgrades held and run out, warning definitions,
  * warnings, spam trigger and email bounce log entries, API keys and widgets - and, where the forum has Resource Manager or Media Gallery, resources -
- * rated, reviewed, one of them featured and each with a discussion thread - and media items
- * with comments.
+ * rated, reviewed, one of them featured and each with a discussion thread, and a category
+ * inside another - and media items with comments, and a small category tree, part of it hidden
+ * from guests.
  *
  * An HTML widget is left out: it has a template of its own, and saving one empties the forum's
- * cached CSS, which validating a forum should not do.
+ * cached CSS, which validating a forum should not do. So are user groups, which do the same, and
+ * so the media tree's denied and upload-only categories, which need them.
  *
  * So are a member registered through XenForo's registration service and an upgrade given through
  * its upgrade service: each runs whatever other add-ons do on that event, which can send the
@@ -45,10 +47,17 @@ class SampleSeeder extends AbstractSeeder
 		if (\XF::isAddOnActive('XFRM'))
 		{
 			$this->call(ResourceSeeder::class, ['resources' => 3, 'categories' => 1, 'authors' => 2, 'reviews' => 1, 'ratings' => 1, 'featured' => 1, 'discussions' => 1, 'guests' => 1]);
+			// a category inside another, hidden from guests
+			$this->call(ResourceSeeder::class, ['resources' => 1, 'categories' => 1, 'authors' => 1, 'parent' => 1, 'hidden' => 1]);
 		}
 		if (\XF::isAddOnActive('XFMG'))
 		{
 			$this->call(MediaSeeder::class, ['media' => 2, 'categories' => 1, 'albums' => 1, 'hidden' => 1, 'authors' => 2, 'comments' => 2, 'album_comments' => 2]);
+			// a small tree, part of it hidden from guests; no user groups, for the reason above
+			$this->call(MediaTreeSeeder::class, [
+				'top' => 2, 'parents' => 2, 'leaves' => 3, 'parent_type' => 'mixed', 'stocked' => 1, 'media' => 1, 'authors' => 1,
+				'denied' => 0, 'upload_only' => 0, 'guests' => 1,
+			]);
 		}
 
 		$this->call(WarningSeeder::class, ['warnings' => 5, 'definitions' => 2, 'members' => 2]);

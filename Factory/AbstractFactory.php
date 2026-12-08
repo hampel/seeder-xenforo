@@ -249,6 +249,17 @@ abstract class AbstractFactory
 	}
 
 	/**
+	 * Whether seeder:clean may finish what XenForo puts off until the end of a request once after
+	 * a run of this factory's removals, rather than after each. False unless a factory says so:
+	 * true only where that work is the same for each removal and costs more the more there are of
+	 * them - rebuilding a whole category tree, say.
+	 */
+	public static function settlesTogether(): bool
+	{
+		return false;
+	}
+
+	/**
 	 * Remove an entity this factory made, leaving nothing behind. seeder:clean calls this for
 	 * every record that names the factory.
 	 */
