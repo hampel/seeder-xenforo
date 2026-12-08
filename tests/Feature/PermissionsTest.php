@@ -178,8 +178,22 @@ class PermissionsTest extends TestCase
 		$this->assertSame($before['xf_permission_entry'], $after['xf_permission_entry']);
 		$this->assertSame($before['xf_user'], $after['xf_user']);
 
-		$this->runJobToCompletion('XF:UserGroupDelete', ['user_group_id' => $recorder->created()['XF:UserGroup'][0]['id']]);
-		$this->assertSame($before, $this->counts());
+		$groupId = $recorder->created()['XF:UserGroup'][0]['id'];
+		$this->runJobToCompletion('XF:UserGroupDelete', ['user_group_id' => $groupId]);
+
+		// XenForo's job removes every combination no member has, the forum's own unused ones too,
+		// so on a forum that had some there are fewer afterwards than before: none is the group's
+		$combinations = ['xf_permission_combination', 'xf_permission_combination_user_group', 'xf_permission_cache_content'];
+		$after = $this->counts();
+		foreach ($combinations AS $table)
+		{
+			$this->assertLessThanOrEqual($before[$table], $after[$table], $table);
+			unset($before[$table], $after[$table]);
+		}
+		$this->assertSame($before, $after);
+		$this->assertSame(0, (int) $this->app()->db()->fetchOne(
+			'SELECT COUNT(*) FROM xf_permission_combination_user_group WHERE user_group_id = ?', $groupId
+		));
 	}
 
 	public function test_the_user_seeder_makes_members_who_hold_the_permissions_named()

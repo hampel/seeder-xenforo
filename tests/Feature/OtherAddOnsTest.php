@@ -133,7 +133,11 @@ class OtherAddOnsTest extends TestCase
 		// This test is not in a transaction and its stand-in runs no seeder, so the sample must
 		// make nothing itself: anything it did make here would be left on the forum, unrecorded.
 		$db = $this->app()->db();
-		$tables = ['xf_user', 'xf_node', 'xf_rm_category', 'xf_mg_category', 'xf_user_group'];
+		// a forum without Resource Manager or Media Gallery has no tables of theirs to count
+		$tables = array_values(array_filter(
+			['xf_user', 'xf_node', 'xf_rm_category', 'xf_mg_category', 'xf_user_group'],
+			fn ($table) => (bool) $db->fetchOne('SHOW TABLES LIKE ' . $db->quote($table))
+		));
 		$before = array_map(fn ($table) => (int) $db->fetchOne("SELECT COUNT(*) FROM {$table}"), $tables);
 
 		$sample = new class([]) extends SampleSeeder
