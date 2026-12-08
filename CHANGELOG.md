@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-08)
 
 - Media Gallery and Resource Manager categories inside other categories:
   `MediaCategoryFactory::in()` and `container()`, and `ResourceCategoryFactory::in()`. A parent
