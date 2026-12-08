@@ -231,6 +231,14 @@ vendor/bin/phpunit
 vendor/bin/phpunit --order-by=random
 ```
 
+**Run it in a bare sandbox as well before a release**, mounting the working copy read-only: a
+forum with no other add-on and no content finds a test that leans on this forum. First done on
+2026-12-08 for 1.1.0, on XenForo 2.3.14 with PHP 8.3: three tests failed there and passed here -
+the sample test counting Resource Manager and Media Gallery tables the forum did not have, the
+permissions clean test expecting XenForo's job to leave the forum's own unused permission
+combinations, and the error log test's count of job-queue entries, which depends on how many
+add-ons the forum has. All three fixed; then 428 tests, none skipped, in both places.
+
 Covers: every command class the add-on ships is one XenForo can load, against the full list, so
 a command added without a test fails; the guard opens only on a literal `true`;
 `config` shows each value's source, prints no transport setting but its type, and sends nothing;
@@ -550,17 +558,25 @@ asserts that creating a member leaves the table as it was.
   as rendered. The earlier runs' scripts are lost, so whether they did the same is not known. On
   2026-12-03 the four pages and the three below were fetched by route, each 200 on its own
   template. Repeated the same day from the 1.0.0 zip on both forums, every page on its own
-  template, the question showing its solution and the album its comments.
+  template, the question showing its solution and the album its comments. On 2026-12-08 from the
+  1.1.0 zip on both forums: the round trip after the upgrade and after a fresh install (266
+  tables, clean bar the mail warning, the sample now making both category trees); the refused
+  uninstall, the clean and the uninstall; `media/`, `resources/` and `forums/` as a guest, each
+  on its own template; no server error, mail or alert. Not repeated: the seeders and checks
+  listed above that 1.1.0 did not touch.
 - **The upgrade, before a release.** On the same kind of forum, install the previous build's zip,
   seed a batch, then upgrade to the new zip by path. Check the output says `Importing add-on data`
-  and not `All data imported`, that the batch is still listed, that no file is on disk that the
-  new zip does not hold, and that the uninstall is still refused. Last run on 2026-12-03 to
-  1.0.0: from the published 1.0.0b16 on XenForo 2.3.13 with PHP 8.3, and from the published
-  1.0.0b15 on 2.3.0 Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were
-  cleaned after it. On 2026-11-29, from 1.0.0b11 to 1.0.0b14, the record column went from 100
-  bytes to 1,024 at the upgrade and the stub arrived; three long keys it had recorded as one cut to
-  100 bytes were left by cleaning that batch after the upgrade, reported as already gone. A fresh
-  install has 1,024.
+  and not `All data imported`, that the batch is still listed, that no file is on disk that the new
+  zip does not hold, and that the uninstall is still refused. Last run on 2026-12-08 to 1.1.0, from
+  the published 1.0.0 on XenForo 2.3.13 with PHP 8.3 and on 2.3.0 Patch 2 with PHP 8.1: the real
+  path, the files exactly the zip's, every PHP file linting on 8.1, 1.0.0 refusing `MediaTree` and
+  ignoring `parent`, and its two batches cleaned after the upgrade. The zip proved differs from the
+  tagged build only in Composer's record of the commit. Before that, on 2026-12-03 to 1.0.0: from
+  the published 1.0.0b16 on XenForo 2.3.13 with PHP 8.3, and from the published 1.0.0b15 on 2.3.0
+  Patch 2 with PHP 8.1. Three long keys recorded whole before the upgrade were cleaned after it. On
+  2026-11-29, from 1.0.0b11 to 1.0.0b14, the record column went from 100 bytes to 1,024 at the
+  upgrade and the stub arrived; three long keys it had recorded as one cut to 100 bytes were left by
+  cleaning that batch after the upgrade, reported as already gone. A fresh install has 1,024.
 - **A factory called from a script.** The suite injects the stream and fakes the error log, so
   only a real script shows the warning reaching both. Run a PHP file that starts XenForo and
   creates two payment profiles through `PaymentProfileFactory`: standard error should name the
@@ -642,8 +658,14 @@ asserts that creating a member leaves the table as it was.
   upload-only leaf; 3,347 made in 28 seconds and cleaned in 10, every count and file back. In a
   script rolled back after: resource categories three deep with a guest's `view` reset on the
   middle one, which a guest could not see below; `grantingOn()` with a media category, described
-  as `xfmg_category_permissions`; the three refusals. Not done: any of it from a zip, on 2.3.0, or
-  on a rendered page.
+  as `xfmg_category_permissions`; the three refusals. On 2026-12-08 from the 1.1.0 zip on both
+  disposable forums, upgraded from the published 1.0.0: `MediaTree` with 136 categories (`wide=40`,
+  `mixed`, two denied parents, two upload-only leaves), nothing misplaced, a guest seeing 106 or
+  105, the denied group 116 or 117, only the uploaders adding to the two leaves; `Resource` with
+  `parent` and `hidden`, both categories inside the parent and none visible to a guest; as a guest,
+  a container category and a media category 200 on their own templates, the hidden category and
+  the hidden resource categories 403 on `login`; cleaned with every count back. Not done: the
+  per-visitor views on a rendered page, as a logged-in member.
 - **Comments on an album**, which the suite cannot reach either. Seed `Media` with
   `album_comments=3` as a named batch and read back the album's comment count, last comment date,
   id and name, each comment dated after the album and in order, and a news feed row dated as each
