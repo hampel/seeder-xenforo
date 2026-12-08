@@ -130,16 +130,16 @@
         },
         {
             "name": "hampel/xenforo-test-framework",
-            "version": "5.46.0",
+            "version": "5.47.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-test-framework.git",
-                "reference": "d7aad3f37b8de774e67000159dc870f58c8ab5b9"
+                "reference": "96188d26e8045e30902d486176d345376ff3113f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/d7aad3f37b8de774e67000159dc870f58c8ab5b9",
-                "reference": "d7aad3f37b8de774e67000159dc870f58c8ab5b9",
+                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/96188d26e8045e30902d486176d345376ff3113f",
+                "reference": "96188d26e8045e30902d486176d345376ff3113f",
                 "shasum": ""
             },
             "require": {
@@ -193,8 +193,8 @@
                 "issues": "https://github.com/hampel/xenforo-test-framework/issues",
                 "source": "https://github.com/hampel/xenforo-test-framework"
             },
-            "time": "2026-12-03T01:03:26+00:00",
-            "published-time": "2026-12-03T01:08:38+00:00"
+            "time": "2026-12-03T03:22:59+00:00",
+            "published-time": "2026-12-03T03:30:42+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -882,16 +882,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "12.5.45",
+            "version": "12.5.47",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "ca97be2931de6a0adf824da12889cbf935a016e9"
+                "reference": "d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/ca97be2931de6a0adf824da12889cbf935a016e9",
-                "reference": "ca97be2931de6a0adf824da12889cbf935a016e9",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3",
+                "reference": "d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3",
                 "shasum": ""
             },
             "require": {
@@ -960,7 +960,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.45"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.47"
             },
             "funding": [
                 {
@@ -968,8 +968,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-19T12:16:09+00:00",
-            "published-time": "2026-11-19T12:17:59+00:00"
+            "time": "2026-12-04T09:21:11+00:00",
+            "published-time": "2026-12-04T09:24:02+00:00"
         },
         {
             "name": "sebastian/cli-parser",
