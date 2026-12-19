@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-20)
 
 - views: `viewed($views, $date)` on `ThreadFactory`, `MediaFactory` and `ResourceFactory`, and
   `views` on the `Thread`, `Media` and `Resource` seeders. They are in the content's own count and
