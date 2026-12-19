@@ -26,6 +26,9 @@ use XF\Entity\User;
  *                  now a new member awaiting approval (0); see notices() for when approving
  *                  one makes nothing
  *     featured     how many of the resources are featured (0)
+ *     views        the views the first resource has had; the second has half as many, the third a
+ *                  third, and so on, featured ones first. Spread over the days from each
+ *                  resource's date to today (0)
  *     discussions  1 for each resource to have a discussion thread, in a forum made for them (0)
  *     forum        the node id of an existing forum for those threads, instead of a new one
  *
@@ -80,6 +83,11 @@ class ResourceSeeder extends AbstractSeeder
 		$authors = UserFactory::new()->count(max(1, $this->count('authors', 3)))->create();
 
 		$resources = ResourceFactory::new()->recycle($categories)->recycle($authors);
+		$views = $this->count('views', 0);
+		if ($views)
+		{
+			$resources = $resources->state($this->fallingViews($views));
+		}
 		$count = $this->count('resources', 6);
 		$featured = min($count, $this->count('featured', 0));
 

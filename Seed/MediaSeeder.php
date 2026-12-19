@@ -20,6 +20,9 @@ use Hampel\Seeder\Factory\UserFactory;
  *     authors      how many members to create as their authors (3)
  *     comments     how many comments each item in a category gets, from the authors (0)
  *     album_comments  how many comments each album anyone may view gets, from the authors (0)
+ *     views        the views the first item has had; the second has half as many, the third a
+ *                  third, and so on, those in categories first and the hidden ones last. Spread
+ *                  over the days from each item's date to today (0)
  *
  * Nobody is alerted or mailed.
  */
@@ -49,6 +52,11 @@ class MediaSeeder extends AbstractSeeder
 
 		$authors = UserFactory::new()->count(max(1, $this->count('authors', 3)))->create();
 		$media = MediaFactory::new()->recycle($authors);
+		$views = $this->count('views', 0);
+		if ($views)
+		{
+			$media = $media->state($this->fallingViews($views));
+		}
 
 		$items = $media->recycle($categories)->count($this->count('media', 6));
 		$comments = $this->count('comments', 0);

@@ -1,5 +1,6 @@
 <?php namespace Hampel\Seeder\Factory;
 
+use Hampel\Seeder\Factory\Concerns\CountsViews;
 use Hampel\Seeder\Factory\Concerns\MakesImages;
 use Hampel\Seeder\Factory\Concerns\NeedsAddOn;
 use XF\FileWrapper;
@@ -14,9 +15,12 @@ use XF\Service\Attachment\PreparerService;
  *
  * The upload goes through the gallery's own attachment handler and temporary-media service; the
  * item itself is saved through its entity, so nobody watching the category or album is told.
+ *
+ * Besides the item's columns, the attributes are `views` and `viewed_on` - see viewed().
  */
 class MediaFactory extends AbstractFactory
 {
+	use CountsViews;
 	use MakesImages;
 	use NeedsAddOn;
 
@@ -113,7 +117,7 @@ class MediaFactory extends AbstractFactory
 			// who can view an item in an album is the album's to say; it is not asked of the
 			// gallery here, whose answer for a category made a moment ago is not yet settled
 			'album_view_privacy' => $entity->album_id && $entity->Album ? $entity->Album->view_privacy : null,
-		];
+		] + ($entity->view_count ? ['view_count' => $entity->view_count] : []);
 	}
 
 	/**
@@ -159,11 +163,13 @@ class MediaFactory extends AbstractFactory
 			throw new \InvalidArgumentException('A media item outside an album needs a category that holds media items');
 		}
 
+		$views = self::takeViews($attributes, (int) $attributes['media_date']);
+
 		$item = \XF::em()->create('XFMG:MediaItem');
 		$this->fill($item, ['username' => $author->username] + $attributes);
 
 		self::$pending = self::$pending ?? new \WeakMap();
-		self::$pending[$item] = ['author' => $author, 'date' => (int) $attributes['media_date']];
+		self::$pending[$item] = ['author' => $author, 'date' => (int) $attributes['media_date'], 'views' => $views];
 
 		return $item;
 	}
@@ -219,6 +225,8 @@ class MediaFactory extends AbstractFactory
 				$entity->fastUpdate('thumbnail_date', $date);
 			}
 		});
+
+		self::addViews($entity, $pending['views']);
 	}
 
 	/**

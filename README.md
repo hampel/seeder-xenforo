@@ -98,14 +98,14 @@ ignored and exits 1.
 |---|---|---|
 | `Default` | members, forums, and threads by those members in those forums | `users` (20), `forums` (2), `forum_types` *(since 1.0.0b2)* (0; 1 makes the forums of each type in turn: discussion, article, question, suggestion), `categories` *(since 1.0.0b6)* (0; puts the forums inside that many categories, by turns), `subforums` *(since 1.0.0b6)* (0; gives each forum between one and that many forums inside it, with threads), and those of `Thread` |
 | `User` | members | `users` (20), `access` (0; more members, each with another way into their account), `active` (0; more members who have used the forum without posting), `moderated` (0; more members awaiting approval), `passwordless` (0; more members who registered through a connected account and have no password), `no_auth` (0; more members with no authentication record at all), `banned` (0; more members who are banned, by turns permanently and for thirty days, and one moderator who banned them), `bouncing` (0; more members whose mail bounced), `admins` *(since 1.0.0b3)* (0; more members who are administrators, with no administrator permissions; see *Members*), `moderators` *(since 1.0.0b11)* (0; more members who are super moderators, with no moderator permissions), `permitted` *(since 1.0.0b3)* (0; more members who hold the permissions in `permissions`, through a user group made to grant them), `permissions` (which: `general.bypassFloodCheck`, or `conversation.maxRecipients:50` where the value is not allow; several separated by commas), `changes` *(since 1.0.0b4)* (0; more members who have changed their account, some of it changed by an administrator), `renamed` *(since 1.0.0b4)* (0; more members who have changed their name, some with a later request rejected or awaiting approval), `rejected` *(since 1.0.0b4)* (0; more members whose registration was rejected, by turns by the spam check and by a moderator), `ips` *(since 1.0.0b4)* (0; 1 gives every member made an IP log; see *Members*), `registered` *(since 1.0.0b10)* (0; 1 has every member made register through XenForo's registration service, so other add-ons' reactions to a registration happen; see *Members*) |
-| `Thread` | threads with replies, and a prefix | `threads` (12), `replies` (5, the most per thread), `authors` (5), `forum` (an existing forum's node id; a new forum if omitted), `forum_type` *(since 1.0.0b2)* (`discussion`; the type of the forum that is made), `prefix` (1, or 0 for none), `reactions` (0; the most per post), `tags` (0; how many different tags to file threads under), `featured` (0; how many of the threads are featured), `sticky` *(since 1.0.0b2)* (0; how many of the threads are sticky), `polls` *(since 1.0.0b2)* (0; how many of the threads have a poll, with votes from the authors), `solved` *(since 1.0.0b16)* (0; how many question threads get a reply marked as the solution), `votes` *(since 1.0.0b16)* (0; the most votes each suggestion gets, from the authors), `states` (0; 1 adds threads and replies awaiting approval or soft-deleted), `permission_groups` *(since 1.0.0b5)* (0; user groups each denying its members others' threads in one forum, with the authors spread across them; see *Members*), `ips` *(since 1.0.0b4)* (0; 1 logs the address of every thread and reply, and gives each author made an IP log) |
+| `Thread` | threads with replies, and a prefix | `threads` (12), `replies` (5, the most per thread), `authors` (5), `forum` (an existing forum's node id; a new forum if omitted), `forum_type` *(since 1.0.0b2)* (`discussion`; the type of the forum that is made), `prefix` (1, or 0 for none), `reactions` (0; the most per post), `tags` (0; how many different tags to file threads under), `featured` (0; how many of the threads are featured), `sticky` *(since 1.0.0b2)* (0; how many of the threads are sticky), `polls` *(since 1.0.0b2)* (0; how many of the threads have a poll, with votes from the authors), `solved` *(since 1.0.0b16)* (0; how many question threads get a reply marked as the solution), `votes` *(since 1.0.0b16)* (0; the most votes each suggestion gets, from the authors), `views` *(since 1.2.0)* (0; the views the first thread has had, each after it having fewer; see *Trending content*), `states` (0; 1 adds threads and replies awaiting approval or soft-deleted), `permission_groups` *(since 1.0.0b5)* (0; user groups each denying its members others' threads in one forum, with the authors spread across them; see *Members*), `ips` *(since 1.0.0b4)* (0; 1 logs the address of every thread and reply, and gives each author made an IP log) |
 | `SearchForum` *(since 1.0.0b2)* | search forums, each listing one forum's threads | `search_forums` (2), `forum` (an existing forum's node id; if omitted a new forum is made and given threads by `Thread`, whose parameters apply) |
 | `Conversation` | conversations between members, with replies | `conversations` (5), `messages` (10; in each, the first included), `participants` (3; the most in one, the starter included), `members` (6; created for them to be between), `silent` *(since 1.0.0b16)* (0; how many of the conversations are also sent to a new member who never replies or reads it) |
 | `ProfilePost` *(since 1.0.0b9)* | profile posts between members, status updates, and comments on both | `posts` (8; each by one member on another's profile), `statuses` (3; each a member's post on their own profile), `comments` (2; the most on each), `members` (4; created for them to be between) |
 | `UserField` | custom user fields of each kind, and members with values in them | `fields` (4; with 0 the forum's own are used), `members` (20), `filled` (80; the percentage of fields each member has a value in) |
 | `UserUpgrade` | user upgrades, members holding one, and upgrades that have run out | `upgrades` (2; with 0 the forum's own are used), `active` (5), `expired` (5), `members` (10), `hooks` (0; see *User upgrades*), `purchasable` *(since 1.0.0b7)* (0; how many of the upgrades made are offered for sale, though none can be bought) |
-| `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `parent` *(since 1.1.0)* (0; 1 makes the categories inside a new category of their own), `hidden` *(since 1.1.0)* (0; 1 hides the categories, or that parent and everything in it, from guests), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `guests` *(since 1.0.0b16)* (0; ratings made by a guest before registering, for each resource, each by a new member awaiting approval), `featured` (0; how many of the resources are featured), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
-| `Media` | Media Gallery items: in a category, in an album, and where a guest cannot view them | `media` (6; in categories), `categories` (1), `category` (an existing media category's id), `albums` (1; each with two or three items), `hidden` (1; items in a private album), `authors` (3), `comments` *(since 1.0.0b2)* (0; how many comments each item in a category gets), `album_comments` *(since 1.0.0b16)* (0; how many comments each album anyone may view gets) |
+| `Resource` | Resource Manager resources, in categories | `resources` (6), `categories` (1), `category` (an existing resource category's id, instead of creating any), `parent` *(since 1.1.0)* (0; 1 makes the categories inside a new category of their own), `hidden` *(since 1.1.0)* (0; 1 hides the categories, or that parent and everything in it, from guests), `authors` (3), `reviews` (0; ratings with a written review, for each resource), `ratings` (0; ratings with nothing written, for each resource), `guests` *(since 1.0.0b16)* (0; ratings made by a guest before registering, for each resource, each by a new member awaiting approval), `featured` (0; how many of the resources are featured), `views` *(since 1.2.0)* (0; as for `Thread`, featured ones first), `discussions` *(since 1.0.0b2)* (0; 1 gives each resource a discussion thread, in a forum made for them), `forum` *(since 1.0.0b2)* (an existing forum's node id for those threads) |
+| `Media` | Media Gallery items: in a category, in an album, and where a guest cannot view them | `media` (6; in categories), `categories` (1), `category` (an existing media category's id), `albums` (1; each with two or three items), `hidden` (1; items in a private album), `authors` (3), `comments` *(since 1.0.0b2)* (0; how many comments each item in a category gets), `album_comments` *(since 1.0.0b16)* (0; how many comments each album anyone may view gets), `views` *(since 1.2.0)* (0; as for `Thread`, items in categories first and hidden ones last) |
 | `MediaTree` *(since 1.1.0)* | a Media Gallery category tree three levels deep, as large as asked, with category permissions | `top` (3), `parents` (6; spread evenly under them), `leaves` (24; categories for media items, spread at random under the parents), `wide` (0; leaves under one more parent of their own), `parent_type` (`container`; or `media`, a category for media items that holds none, or `mixed`), `stocked` (3; leaves given media items), `media` (2; items in each), `authors` (3), `denied` (1; parents a new user group may not view), `upload_only` (1; leaves only a new user group may add to), `guests` (1; 1 hides the last top-level category, and everything in it, from guests), `members` (2; in each new user group) |
 | `Warning` | warning definitions, and warnings given to members | `warnings` (10), `definitions` (0 — how many to create; with 0 the forum's own are used), `members` (5) |
 | `ApiKey` | API keys of each kind, with a new member for each member key | `user_keys` (2), `guest_keys` (1), `super_keys` (0), `inactive` (1; one more member key, switched off and limited to two read scopes) |
@@ -302,7 +302,7 @@ ThreadFactory::new()
 | `CategoryFactory` *(since 1.0.0b6)* | a category; the entity returned is its node | `in($parent)` |
 | `ForumFactory` | a forum; the entity returned is its node | `type($id)`, `article()`, `question()`, `suggestion()`, `allowing(...$threadTypes)`, all *(since 1.0.0b2)*; `in($parent)` *(since 1.0.0b6)* |
 | `SearchForumFactory` *(since 1.0.0b2)* | a search forum; the entity returned is its node | `searching($forums)`, `in($parent)` *(since 1.0.0b6)* |
-| `ThreadFactory` | a thread and its first post | `locked()`, `sticky()`, `featured()`, `moderated()`, `deleted($reason, $by)`, `long()`, `withQuote()`, `withList()`, `withImage()`, `withLinks()`, `withFormatting()`, `withAttachment(n)`, `withPrefix($prefix)`, `withTags([...])`, `withPoll($choices, $votes)` *(since 1.0.0b2)*, `votedByAll()` *(since 1.0.0b9)*, `withIp()` *(since 1.0.0b4)* |
+| `ThreadFactory` | a thread and its first post | `locked()`, `sticky()`, `featured()`, `moderated()`, `deleted($reason, $by)`, `long()`, `withQuote()`, `withList()`, `withImage()`, `withLinks()`, `withFormatting()`, `withAttachment(n)`, `withPrefix($prefix)`, `withTags([...])`, `withPoll($choices, $votes)` *(since 1.0.0b2)*, `votedByAll()` *(since 1.0.0b9)*, `withIp()` *(since 1.0.0b4)*, `viewed($views, $date)` *(since 1.2.0)* |
 | `PostFactory` | a reply | `moderated()`, `deleted($reason, $by)`, `withQuote()`, `withAttachment(n)`, `withIp()` *(since 1.0.0b4)*, `solution()` *(since 1.0.0b16)* |
 | `ContentVoteFactory` *(since 1.0.0b16)* | a member's vote on a suggestion, or on a reply in a question thread | `for($thread)` or `for($post)`, `down()` |
 | `ReactionFactory` | a member's reaction, by default to a post | `for($post)` or `for($thread)`, `reaction($id)` |
@@ -584,12 +584,12 @@ MediaFactory::new()->hidden()->create();                        // a guest canno
 | factory | creates | states |
 |---|---|---|
 | `ResourceCategoryFactory` | a resource category, with no discussion forum | `withDiscussionForum($forum)` *(since 1.0.0b2)*, `in($category)` and `permitting($group, [...])` *(since 1.1.0)* |
-| `ResourceFactory` | a resource with its description and first version; visible, and with no file | `moderated()`, `featured()` |
+| `ResourceFactory` | a resource with its description and first version; visible, and with no file | `moderated()`, `featured()`, `viewed($views, $date)` *(since 1.2.0)* |
 | `ResourceRatingFactory` | a member's rating of a resource, with a written review | `for($resource)`, `withoutReview()`, `rating($stars)`, `anonymous()` |
 | `PreRegRatingFactory` *(since 1.0.0b16)* | a rating made by a guest before registering, held for a new member awaiting approval | `for($resource)`, `for($member)`, `guest()`, `withoutReview()`, `rating($stars)`, `anonymous()` |
 | `MediaCategoryFactory` | a gallery category that holds media items | `forAlbums()`, `container()`, `in($category)` and `permitting($group, [...])` *(since 1.1.0)* |
 | `AlbumFactory` | a member's album that anyone may view | `private()`, `membersOnly()`, `in($category)` |
-| `MediaFactory` | a media item: a real PNG, with the thumbnail the gallery makes of it | `inAlbum($album)`, `hidden()` |
+| `MediaFactory` | a media item: a real PNG, with the thumbnail the gallery makes of it | `inAlbum($album)`, `hidden()`, `viewed($views, $date)` *(since 1.2.0)* |
 | `MediaCommentFactory` *(since 1.0.0b2)* | a member's comment on a media item, or on an album | `for($media)`, `onAlbum($album)` *(since 1.0.0b16)*, `moderated()` |
 
 **A rating counts, and tells nobody.** It is of the resource's current version and by a member
@@ -680,6 +680,35 @@ a visible comment by one of those members. It counts towards the item's comments
 category's, is in the news feed, and an item's comments are dated in the order they were made.
 **Since 1.0.0b16, `onAlbum($album)` comments on an album instead**, counting towards the album's
 comments and its category's, if it has one; with no album given, one anyone may view is made.
+
+### Trending content
+
+**`viewed($views, $date)` gives a thread, media item or resource views** *(since 1.2.0)*. They are
+added to its own count and to XenForo's content activity log, which is what XenForo ranks trending
+content from. With a date they all fall on that day; without one they are spread over the days
+from the content's own date to today, some busier than others.
+
+```php
+$old = strtotime('-28 days');
+ThreadFactory::new()->viewed(3000, strtotime('-20 days'))->create(['post_date' => $old]);
+ThreadFactory::new()->viewed(1000, time())->create(['post_date' => $old]);
+```
+
+Where no other activity comes into it, the first leads "top" over 30 days, and the second over 7.
+
+- **A day is a day in UTC, as XenForo's is.** One before the content's own date, or in the future,
+  is refused, so give the content a date where the day matters.
+- **Views older than the forum keeps activity for are only in the content's count.** That is 30
+  days unless the "Activity log length" option says otherwise. A forum that keeps none logs none.
+- **Replies, comments, reviews and reactions count as well**, each on its own date. As XenForo is
+  installed a reply is worth 50 views, a point of reaction score 20 and a vote nothing, so leave
+  them out, or give enough views to outweigh them, where the order has to be known.
+- **XenForo works out the ranking itself**, in a job, and uses a result for fifteen minutes before
+  working it out again, so a list already shown does not change at once.
+
+With `views=N` on the `Thread`, `Media` or `Resource` seeder, the first item made has N views, the
+second half as many, the third a third, and so on, each spread over its days. That settles which
+has most views in all, not which is trending most: an older item had some of its views longer ago.
 
 ### Warnings
 
@@ -1288,8 +1317,8 @@ forgets can never be cleaned.
 
 ## Limits
 
-- **Seeded content shows as active today.** XenForo's content activity log, which feeds trending
-  content, is dated the day the content was created whatever date the content carries.
+- **Only recent content can trend.** XenForo's content activity log has each seeded reply, reaction
+  and view on its own date, and XenForo's daily clean-up removes what is older than the forum keeps.
 - **Daily statistics are not touched.** Backdated content does not appear in the statistics graph
   unless statistics are rebuilt, and if they are rebuilt while seeded content exists, cleaning
   does not take it back out. Rebuild again after cleaning.

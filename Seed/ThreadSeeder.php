@@ -39,6 +39,8 @@ use XF\Repository\TagRepository;
  *               marked as the answer. Only visible question threads get one (0)
  *     votes     the most votes each suggestion gets, from the authors; each gets between none
  *               and this many, and never more than there are other authors to cast them (0)
+ *     views     the views the first thread has had; the second has half as many, the third a third,
+ *               and so on. Spread over the days from each thread's date to today (0)
  *     states    1 to add threads and replies that are awaiting approval or soft-deleted, about
  *               one in six of each; 0 for everything visible (0)
  *     ips       1 to log the address of every thread and reply, and give each author made here
@@ -149,6 +151,12 @@ class ThreadSeeder extends AbstractSeeder
 			{
 				return $sticky-- > 0 ? ['sticky' => true] : [];
 			});
+		}
+
+		$views = $this->count('views', 0);
+		if ($views)
+		{
+			$threads = $threads->state($this->fallingViews($views));
 		}
 
 		$polls = $this->count('polls', 0);

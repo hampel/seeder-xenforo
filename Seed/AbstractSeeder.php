@@ -94,6 +94,21 @@ abstract class AbstractSeeder
 		return (int) $value;
 	}
 
+	/**
+	 * A state giving each item built with it fewer views than the one before: the first so many,
+	 * the second half of that, the third a third. A few of anything get most of the views, and
+	 * which has more is known without asking.
+	 */
+	protected function fallingViews(int $most): \Closure
+	{
+		$made = 0;
+
+		return function () use (&$made, $most)
+		{
+			return ['views' => intdiv($most, ++$made)];
+		};
+	}
+
 	protected function context(): Context
 	{
 		return Context::current();

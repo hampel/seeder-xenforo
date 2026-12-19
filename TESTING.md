@@ -214,7 +214,13 @@ needs a person.
   reaction to that post threw. The factory clears the link after each save, by reflection. Found
   on 2026-10-11 by running at the declared floor.
 - **XenForo 2.3.0's member clean-up does not remove passkeys.** The member factory does.
-- **The content activity log is dated today**, whatever the content's date.
+- **The content activity log has each thing on its own date**: a reply, comment or review, a
+  reaction and a vote are logged on theirs. This list and the README said until 2026-12-20 that
+  it was always dated today, which was never so for replies; another add-on's session noticed.
+  `ActivityTest` now checks replies and reactions.
+- **XenForo leaves out of that log what is older than it keeps, by its own clock**, so views are
+  added with the clock at the real time. With it moved back to the content's date, as it is for
+  the save, every old day would be let in.
 - **Member names are the forum's to judge.** Length limits, the match pattern and the censor list
   all vary by forum, so the factory asks the entity and tries another name on a refusal.
 - **Faker reseeds at random when a generator is destroyed**, which would end a seeded run's
@@ -362,6 +368,17 @@ cached results agree with the rows; with `votedByAll()` every one of them votes;
 thread types it is told to and a new one takes none; a poll is refused in a forum that does not
 take them and with fewer than two choices; cleaning leaves no poll, choice or vote; the seeders
 make the sticky threads and polls asked for, and give polls only to forums that take them.
+
+For views and the activity log: views on a day are in the thread's count and logged on that day;
+with no day they are spread from the thread's date to today and add up; those older than the forum
+keeps are only in the count; a negative number, a day before the thread and a day in the future
+are refused with nothing saved; replies do not disturb them; replies and reactions are logged on
+their own dates; "top" over 30 and 7 days and "hot" each rank by the days the views were on; the
+seeder gives each thread fewer than the last, and cleaning leaves no log row. Media items and
+resources are not covered: the suite does not load the add-ons they belong to. By hand on 2026-12-20, on a
+forum with both: 7 media items, 4 resources and 4 threads seeded with `views=1200`, each with its
+views in its count and the same number in the log, from its own UTC date to today and under its
+own category or forum; cleaned with every count back.
 
 For widgets: a widget has its title phrase, its position and a compiled file, and no template;
 an HTML widget has a template of its own holding its markup; a widget can be of another

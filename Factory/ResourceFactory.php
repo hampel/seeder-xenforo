@@ -1,5 +1,6 @@
 <?php namespace Hampel\Seeder\Factory;
 
+use Hampel\Seeder\Factory\Concerns\CountsViews;
 use Hampel\Seeder\Factory\Concerns\FeaturesContent;
 use Hampel\Seeder\Factory\Concerns\NeedsAddOn;
 use XF\Mvc\Entity\Entity;
@@ -20,9 +21,11 @@ use XF\Mvc\Entity\Entity;
  *     message          the description, as BB code
  *     version_string   the first version's number
  *     featured         true to feature it - see featured()
+ *     views            how many views it has had, and viewed_on the day of them - see viewed()
  */
 class ResourceFactory extends AbstractFactory
 {
+	use CountsViews;
 	use FeaturesContent;
 	use NeedsAddOn;
 
@@ -104,6 +107,7 @@ class ResourceFactory extends AbstractFactory
 			'user_id' => $entity->user_id,
 			'resource_state' => $entity->resource_state,
 		] + ($entity->featured ? ['featured' => true] : [])
+			+ ($entity->view_count ? ['view_count' => $entity->view_count] : [])
 			+ ($entity->discussion_thread_id ? ['discussion_thread_id' => $entity->discussion_thread_id] : []);
 	}
 
@@ -123,6 +127,7 @@ class ResourceFactory extends AbstractFactory
 		}
 
 		$date = (int) $attributes['resource_date'];
+		$views = self::takeViews($attributes, $date);
 
 		// the creator takes the author from whoever is the visitor
 		$creator = \XF::asVisitor($author, function () use ($category, $attributes)
@@ -157,7 +162,7 @@ class ResourceFactory extends AbstractFactory
 		self::$pending = self::$pending ?? new \WeakMap();
 		self::$pending[$resource] = [
 			'service' => $creator, 'author' => $author, 'date' => $date, 'featured' => !empty($attributes['featured']),
-			'category' => $category, 'message' => $attributes['message'],
+			'category' => $category, 'message' => $attributes['message'], 'views' => $views,
 		];
 
 		return $resource;
@@ -206,6 +211,8 @@ class ResourceFactory extends AbstractFactory
 		{
 			self::feature($entity, $pending['author']->user_id, $pending['date']);
 		}
+
+		self::addViews($entity, $pending['views']);
 	}
 
 	/**

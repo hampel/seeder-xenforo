@@ -30,7 +30,7 @@ class SampleSeeder extends AbstractSeeder
 {
 	public function run()
 	{
-		$this->call(ThreadSeeder::class, ['threads' => 8, 'replies' => 3, 'authors' => 4, 'prefix' => 1, 'reactions' => 2, 'states' => 1, 'tags' => 3, 'featured' => 1, 'sticky' => 1, 'polls' => 1, 'ips' => 1]);
+		$this->call(ThreadSeeder::class, ['threads' => 8, 'replies' => 3, 'authors' => 4, 'prefix' => 1, 'reactions' => 2, 'states' => 1, 'tags' => 3, 'featured' => 1, 'sticky' => 1, 'polls' => 1, 'ips' => 1, 'views' => 50]);
 		foreach (['article', 'question', 'suggestion'] AS $type)
 		{
 			$this->call(ThreadSeeder::class, ['threads' => 2, 'replies' => 2, 'authors' => 2, 'prefix' => 0, 'forum_type' => $type, 'solved' => 1, 'votes' => 1]);
@@ -46,13 +46,13 @@ class SampleSeeder extends AbstractSeeder
 		// content that belongs to another add-on, where the forum has it
 		if (\XF::isAddOnActive('XFRM'))
 		{
-			$this->call(ResourceSeeder::class, ['resources' => 3, 'categories' => 1, 'authors' => 2, 'reviews' => 1, 'ratings' => 1, 'featured' => 1, 'discussions' => 1, 'guests' => 1]);
+			$this->call(ResourceSeeder::class, ['resources' => 3, 'categories' => 1, 'authors' => 2, 'reviews' => 1, 'ratings' => 1, 'featured' => 1, 'discussions' => 1, 'guests' => 1, 'views' => 50]);
 			// a category inside another, hidden from guests
 			$this->call(ResourceSeeder::class, ['resources' => 1, 'categories' => 1, 'authors' => 1, 'parent' => 1, 'hidden' => 1]);
 		}
 		if (\XF::isAddOnActive('XFMG'))
 		{
-			$this->call(MediaSeeder::class, ['media' => 2, 'categories' => 1, 'albums' => 1, 'hidden' => 1, 'authors' => 2, 'comments' => 2, 'album_comments' => 2]);
+			$this->call(MediaSeeder::class, ['media' => 2, 'categories' => 1, 'albums' => 1, 'hidden' => 1, 'authors' => 2, 'comments' => 2, 'album_comments' => 2, 'views' => 50]);
 			// a small tree, part of it hidden from guests; no user groups, for the reason above
 			$this->call(MediaTreeSeeder::class, [
 				'top' => 2, 'parents' => 2, 'leaves' => 3, 'parent_type' => 'mixed', 'stocked' => 1, 'media' => 1, 'authors' => 1,

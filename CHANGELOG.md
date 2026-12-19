@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.2.0 (unreleased)
+
+- views: `viewed($views, $date)` on `ThreadFactory`, `MediaFactory` and `ResourceFactory`, and
+  `views` on the `Thread`, `Media` and `Resource` seeders. They are in the content's own count and
+  in XenForo's content activity log, on the day given or spread over the content's life, so
+  trending content has something to rank
+- the README said seeded activity is always logged as today's. Replies, reactions and votes are
+  logged on their own dates, and always were
+
 ## 1.1.0 (2026-12-08)
 
 - Media Gallery and Resource Manager categories inside other categories:

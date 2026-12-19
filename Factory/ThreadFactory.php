@@ -1,5 +1,6 @@
 <?php namespace Hampel\Seeder\Factory;
 
+use Hampel\Seeder\Factory\Concerns\CountsViews;
 use Hampel\Seeder\Factory\Concerns\FeaturesContent;
 use Hampel\Seeder\Factory\Concerns\WritesPosts;
 use XF\Mvc\Entity\Entity;
@@ -24,9 +25,11 @@ use XF\Service\Thread\TypeData\PollCreatorService;
  *     poll_votes      the most members who vote in the poll
  *     poll_every      true for every member given to recycle() to vote - see votedByAll()
  *     log_ip          true to log the first post's address - see withIp()
+ *     views           how many views it has had, and viewed_on the day of them - see viewed()
  */
 class ThreadFactory extends AbstractFactory
 {
+	use CountsViews;
 	use FeaturesContent;
 	use WritesPosts;
 
@@ -229,6 +232,10 @@ class ThreadFactory extends AbstractFactory
 			$described['poll_id'] = $entity->Poll->poll_id;
 			$described['poll_voters'] = $entity->Poll->voter_count;
 		}
+		if ($entity->view_count)
+		{
+			$described['view_count'] = $entity->view_count;
+		}
 		if ($entity->tags)
 		{
 			$described['tags'] = array_values(array_column($entity->tags, 'tag'));
@@ -273,6 +280,7 @@ class ThreadFactory extends AbstractFactory
 			throw new \InvalidArgumentException("A thread needs a forum: there is no forum with node id {$attributes['node_id']}");
 		}
 		$author = $this->author($attributes['user_id']);
+		$views = self::takeViews($attributes, (int) $attributes['post_date']);
 
 		$creator = \XF::asVisitor($author, function () use ($forum, $attributes)
 		{
@@ -311,6 +319,7 @@ class ThreadFactory extends AbstractFactory
 			'poll_votes' => $choices ? (int) $attributes['poll_votes'] : 0,
 			'poll_every' => $choices && !empty($attributes['poll_every']),
 			'log_ip' => !empty($attributes['log_ip']),
+			'views' => $views,
 		]);
 
 		return $thread;
@@ -348,6 +357,7 @@ class ThreadFactory extends AbstractFactory
 
 		$this->tag($entity, $pending);
 		$this->vote($entity, $pending);
+		self::addViews($entity, $pending['views']);
 
 		if ($pending['featured'])
 		{
