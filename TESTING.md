@@ -237,13 +237,14 @@ vendor/bin/phpunit
 vendor/bin/phpunit --order-by=random
 ```
 
-**Run it in a bare sandbox as well before a release**, mounting the working copy read-only: a
-forum with no other add-on and no content finds a test that leans on this forum. First done on
-2026-12-08 for 1.1.0, on XenForo 2.3.14 with PHP 8.3: three tests failed there and passed here -
-the sample test counting Resource Manager and Media Gallery tables the forum did not have, the
-permissions clean test expecting XenForo's job to leave the forum's own unused permission
-combinations, and the error log test's count of job-queue entries, which depends on how many
-add-ons the forum has. All three fixed; then 428 tests, none skipped, in both places.
+**Run it in a bare sandbox as well before a release**, mounting the working copy read-only: a forum
+with no other add-on and no content finds a test that leans on this forum. First done on 2026-12-08
+for 1.1.0, on XenForo 2.3.14 with PHP 8.3: three tests failed there and passed here - the sample
+test counting Resource Manager and Media Gallery tables the forum did not have, the permissions
+clean test expecting XenForo's job to leave the forum's own unused permission combinations, and the
+error log test's count of job-queue entries, which depends on how many add-ons the forum has. All
+three fixed; then 428 tests, none skipped, in both places. On 2026-12-20 for 1.2.0, on the same
+versions: 436 tests, none skipped, in both places.
 
 Covers: every command class the add-on ships is one XenForo can load, against the full list, so
 a command added without a test fails; the guard opens only on a literal `true`;
@@ -371,14 +372,14 @@ make the sticky threads and polls asked for, and give polls only to forums that 
 
 For views and the activity log: views on a day are in the thread's count and logged on that day;
 with no day they are spread from the thread's date to today and add up; those older than the forum
-keeps are only in the count; a negative number, a day before the thread and a day in the future
-are refused with nothing saved; replies do not disturb them; replies and reactions are logged on
-their own dates; "top" over 30 and 7 days and "hot" each rank by the days the views were on; the
-seeder gives each thread fewer than the last, and cleaning leaves no log row. Media items and
-resources are not covered: the suite does not load the add-ons they belong to. By hand on 2026-12-20, on a
-forum with both: 7 media items, 4 resources and 4 threads seeded with `views=1200`, each with its
-views in its count and the same number in the log, from its own UTC date to today and under its
-own category or forum; cleaned with every count back.
+keeps are only in the count; a negative number, a day before the thread and a day in the future are
+refused with nothing saved; replies do not disturb them; replies and reactions are logged on their
+own dates; "top" over 30 and 7 days and "hot" each rank by the days the views were on; the seeder
+gives each thread fewer than the last, and cleaning leaves no log row. Media items and resources are
+not covered: the suite does not load the add-ons they belong to. By hand on 2026-12-20, on a forum
+with both: 7 media items, 4 resources and 4 threads seeded with `views=1200`, each with its views in
+its count and the same number in the log, from its own UTC date to today and under its own category
+or forum; cleaned with every count back.
 
 For widgets: a widget has its title phrase, its position and a compiled file, and no template;
 an HTML widget has a template of its own holding its markup; a widget can be of another
@@ -580,11 +581,15 @@ asserts that creating a member leaves the table as it was.
   tables, clean bar the mail warning, the sample now making both category trees); the refused
   uninstall, the clean and the uninstall; `media/`, `resources/` and `forums/` as a guest, each
   on its own template; no server error, mail or alert. Not repeated: the seeders and checks
-  listed above that 1.1.0 did not touch.
+  listed above that 1.1.0 did not touch. The same again on 2026-12-20 from the 1.2.0 zip, on both
+  forums, with the views below; not repeated: what 1.2.0 did not touch.
 - **The upgrade, before a release.** On the same kind of forum, install the previous build's zip,
   seed a batch, then upgrade to the new zip by path. Check the output says `Importing add-on data`
   and not `All data imported`, that the batch is still listed, that no file is on disk that the new
-  zip does not hold, and that the uninstall is still refused. Last run on 2026-12-08 to 1.1.0, from
+  zip does not hold, and that the uninstall is still refused. Last run on 2026-12-20 to 1.2.0,
+  from the published 1.1.0 on the two forums below, with the tagged zip itself: the real path, the
+  files exactly the zip's, every PHP file linting, 1.1.0 refusing `views`, and its three batches
+  cleaned after the upgrade. Before that, on 2026-12-08 to 1.1.0, from
   the published 1.0.0 on XenForo 2.3.13 with PHP 8.3 and on 2.3.0 Patch 2 with PHP 8.1: the real
   path, the files exactly the zip's, every PHP file linting on 8.1, 1.0.0 refusing `MediaTree` and
   ignoring `parent`, and its two batches cleaned after the upgrade. The zip proved differs from the
@@ -683,6 +688,16 @@ asserts that creating a member leaves the table as it was.
   a container category and a media category 200 on their own templates, the hidden category and
   the hidden resource categories 403 on `login`; cleaned with every count back. Not done: the
   per-visitor views on a rendered page, as a logged-in member.
+- **Views, and what is trending on a page**, which the suite cannot reach for media and resources.
+  From another add-on's seeder, give threads, a media item and a resource views on known days and
+  add `trending_content` widgets to the forum list; view the page, run the job queue and view it
+  again. Done on 2026-12-20 from the 1.2.0 zip on 2.3.0 Patch 2 with PHP 8.1 and 2.3.13 with
+  PHP 8.3: three threads, a media item and a resource in the right order as a guest for "top"
+  over 30 and 7 days and for "hot", each order different. `views=1200` on `Thread`, `Media` and
+  `Resource` read back with the count and the log agreeing, less what was older than 30 days.
+  Cleaned with every count back, the activity log's included. **Delete the rows of
+  `xf_trending_result` before doing it twice**, on a forum that can be thrown away: XenForo uses a
+  result for 15 minutes, and one naming content since cleaned shows an empty widget.
 - **Comments on an album**, which the suite cannot reach either. Seed `Media` with
   `album_comments=3` as a named batch and read back the album's comment count, last comment date,
   id and name, each comment dated after the album and in order, and a news feed row dated as each
